@@ -90,6 +90,13 @@ describe('Master Upgrade Interactive Features', () => {
 
     await user.click(screen.getByRole('button', { name: 'Next project in 3D carousel' }));
     expect(screen.getByText('CIVIQ')).toHaveAttribute('data-focused', 'true');
+
+    // Dragging/swiping on empty carousel stage area advances cards too
+    const stage = screen.getByTestId('project-carousel-stage');
+    fireEvent.pointerDown(stage, { clientX: 400, button: 0, pointerType: 'mouse' });
+    fireEvent.pointerMove(window, { clientX: 310 });
+    fireEvent.pointerUp(window);
+    expect(screen.getByText('ResQ Meal')).toHaveAttribute('data-focused', 'true');
   });
 
   it('renders SkillsConstellation, ProjectArchitectureDiagram, and InteractiveIdentityEmblem accessibly', async () => {

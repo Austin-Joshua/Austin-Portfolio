@@ -4,6 +4,7 @@ import {
   Cpu,
   FolderGit2,
   Mail,
+  Search,
   User,
   type LucideIcon,
 } from 'lucide-react';
@@ -132,11 +133,17 @@ export function Navbar({ scrollProgressRef }: NavbarProps) {
                     window.dispatchEvent(new CustomEvent('aj-open-command-palette'));
                   }
                 }}
-                title="Command Palette (Ctrl+K)"
-                className="ml-1 inline-flex min-h-[32px] items-center gap-1 rounded-[var(--radius-nested)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/70 px-2 py-1 font-mono text-[10.5px] text-[var(--text-muted)] hover:border-[var(--border-glass-strong)] hover:text-[var(--text-primary)] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+                title="Search portfolio (Ctrl+K)"
+                className="ml-1.5 inline-flex min-h-[34px] items-center gap-2 rounded-full border border-white/12 bg-white/[0.045] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:border-white/25 hover:bg-white/[0.09] hover:text-[var(--text-primary)] cursor-pointer transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
               >
+                <Search className="size-3.5 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
+                <span className="hidden lg:inline text-[11.5px] font-normal text-[var(--text-muted)]">
+                  Search
+                </span>
                 <span className="sr-only">Open command palette </span>
-                <kbd className="font-sans">Ctrl K</kbd>
+                <kbd className="font-sans text-[10px] font-medium text-[var(--text-muted)]/85 border-l border-white/10 pl-1.5">
+                  Ctrl K
+                </kbd>
               </button>
             </nav>
 

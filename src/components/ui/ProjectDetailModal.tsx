@@ -1,4 +1,4 @@
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, Award, Cpu, Layers, Target, X } from 'lucide-react';
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { Suspense, lazy, useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -232,73 +232,131 @@ function ProjectDetailDialogInner({
           'overflow-hidden text-[var(--text-primary)] shadow-[var(--shadow-elevated)]',
         ].join(' ')}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-5 py-4 md:px-7 md:py-5">
-          <div className="space-y-1.5 min-w-0">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-5 py-4 md:px-7 md:py-5 backdrop-blur-md">
+          <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-card)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                {project.indexCode}
+              </span>
               {hasNonEmptyText(project.categoryLabel) && (
                 <TagChip variant="accent">{project.categoryLabel}</TagChip>
               )}
+              {hasLive && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 px-2.5 py-0.5 text-[10.5px] font-medium text-[#2DD4BF]">
+                  <span className="size-1.5 rounded-full bg-[#2DD4BF]" aria-hidden="true" />
+                  Live Deployed
+                </span>
+              )}
             </div>
-            <h2
-              id={titleId}
-              className="type-h3 text-lg sm:text-xl text-[var(--text-primary)] break-words"
-            >
-              {project.title}
-            </h2>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2
+                id={titleId}
+                className="type-h3 text-lg sm:text-xl text-[var(--text-primary)] break-words"
+              >
+                {project.title}
+              </h2>
+              {hasNonEmptyText(project.role) && project.role && (
+                <span className="text-xs text-[var(--text-muted)]">
+                  · {project.role}
+                </span>
+              )}
+            </div>
           </div>
 
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={handleCloseWithSound}
-            aria-label="Close project details"
-            className={[
-              'glass-surface inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center',
-              'rounded-[var(--radius-control)] text-[var(--text-primary)] cursor-pointer',
-              'hover:border-[var(--accent-primary)] hover:bg-[var(--surface-card)]',
-              'focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]',
-            ].join(' ')}
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {hasLive && project.links.live && (
+              <a
+                href={project.links.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playClick()}
+                className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--text-on-accent)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+              >
+                <span>Open App</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
+            )}
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={handleCloseWithSound}
+              aria-label="Close project details"
+              className={[
+                'glass-surface inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center',
+                'rounded-[var(--radius-control)] text-[var(--text-primary)] cursor-pointer',
+                'hover:border-[var(--accent-primary)] hover:bg-[var(--surface-card)]',
+                'focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]',
+              ].join(' ')}
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div
           ref={bodyScrollRef}
-          className="overflow-y-auto px-5 py-4 md:px-6 md:py-5 space-y-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+          className="overflow-y-auto px-5 py-4 md:px-6 md:py-5 space-y-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         >
-          <p id={summaryId} className="type-body text-[var(--text-secondary)]">
-            {project.summary}
-          </p>
+          {/* Mission Briefing Lead + Verified Outcomes Highlight */}
+          <div className="nested-surface p-4 space-y-3 border-l-2 border-l-[var(--planet-projects)]">
+            <p id={summaryId} className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-primary)]">
+              {project.summary}
+            </p>
+            {hasNonEmptyText(project.role) && project.role && (
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--accent-primary)]">
+                  <Cpu className="size-3.5" aria-hidden="true" />
+                  ROLE &amp; CONTRIBUTION:
+                </span>
+                <span>{project.role}</span>
+              </div>
+            )}
+            {validOutcomes.length > 0 && (
+              <div className="pt-1 space-y-1.5 border-t border-[var(--border-subtle)]/70">
+                <h3 className="inline-flex items-center gap-1.5 type-meta text-[10.5px] uppercase text-[var(--accent-gold)]">
+                  <Award className="size-3.5" aria-hidden="true" />
+                  VERIFIED OUTCOMES
+                </h3>
+                <ul className="flex flex-wrap gap-2 list-none pl-0">
+                  {validOutcomes.map((outcome, idx) => (
+                    <li
+                      key={`${project.slug}-outcome-${idx}`}
+                      className="inline-flex items-center rounded-full border border-[var(--accent-gold)]/35 bg-[var(--accent-gold)]/10 px-3 py-1 text-xs font-medium text-[var(--text-primary)]"
+                    >
+                      {outcome}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
 
-          {hasNonEmptyText(project.role) && project.role && (
-            <div className="space-y-1.5">
-              <h3 className="type-meta uppercase text-[var(--accent-primary)]">
-                ROLE & CONTRIBUTION
-              </h3>
-              <p className="type-body text-[var(--text-primary)]">{project.role}</p>
-            </div>
-          )}
+          {/* 2-Column Challenge <-> Technical Solution Split */}
+          {(hasNonEmptyText(project.problem) || hasNonEmptyText(project.approach)) && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {hasNonEmptyText(project.problem) && (
+                <div className="nested-surface p-4 space-y-2 border-t-2 border-t-[#FB923C]/70">
+                  <h3 className="inline-flex items-center gap-1.5 type-meta text-[10.5px] uppercase text-[#FB923C]">
+                    <Target className="size-3.5" aria-hidden="true" />
+                    PROBLEM STATEMENT
+                  </h3>
+                  <p className="type-body text-xs sm:text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                    {project.problem}
+                  </p>
+                </div>
+              )}
 
-          {hasNonEmptyText(project.problem) && (
-            <div className="space-y-1.5">
-              <h3 className="type-meta uppercase text-[var(--text-muted)]">
-                PROBLEM STATEMENT
-              </h3>
-              <p className="type-body text-[var(--text-secondary)] max-w-[68ch]">
-                {project.problem}
-              </p>
-            </div>
-          )}
-
-          {hasNonEmptyText(project.approach) && (
-            <div className="space-y-1.5">
-              <h3 className="type-meta uppercase text-[var(--text-muted)]">
-                TECHNICAL APPROACH
-              </h3>
-              <p className="type-body text-[var(--text-secondary)] max-w-[68ch]">
-                {project.approach}
-              </p>
+              {hasNonEmptyText(project.approach) && (
+                <div className="nested-surface p-4 space-y-2 border-t-2 border-t-[#38BDF8]/70">
+                  <h3 className="inline-flex items-center gap-1.5 type-meta text-[10.5px] uppercase text-[#38BDF8]">
+                    <Layers className="size-3.5" aria-hidden="true" />
+                    TECHNICAL APPROACH
+                  </h3>
+                  <p className="type-body text-xs sm:text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                    {project.approach}
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
@@ -316,21 +374,6 @@ function ProjectDetailDialogInner({
                 <LazyProjectStackChart project={project} />
               </Suspense>
             </>
-          )}
-
-          {validOutcomes.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="type-meta uppercase text-[var(--accent-gold)]">
-                VERIFIED OUTCOMES
-              </h3>
-              <ul className="space-y-1.5 pl-5 list-disc text-[var(--text-secondary)]">
-                {validOutcomes.map((outcome, idx) => (
-                  <li key={`${project.slug}-outcome-${idx}`} className="type-body">
-                    {outcome}
-                  </li>
-                ))}
-              </ul>
-            </div>
           )}
 
           {validStack.length > 0 && (

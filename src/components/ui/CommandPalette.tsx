@@ -1,4 +1,4 @@
-import { ArrowUpRight, Command, Compass, FolderGit2, Mail, RotateCcw, Search, Sparkles, Terminal, X } from 'lucide-react';
+import { ArrowUpRight, Compass, FolderGit2, Mail, RotateCcw, Search, Sparkles, Terminal, X } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -18,17 +18,26 @@ export interface CommandPaletteProps {
   onToggleDiagnostic: () => void;
 }
 
+type CommandGroup = 'Sections' | 'Projects' | 'Actions';
+
 interface CommandAction {
   id: string;
-  group: 'Sections' | 'Projects' | 'Actions';
+  group: CommandGroup;
   label: string;
   hint: string;
   onExecute: () => void;
 }
 
+const FILTER_TABS: ReadonlyArray<{ id: 'All' | CommandGroup; label: string }> = [
+  { id: 'All', label: 'Everything' },
+  { id: 'Projects', label: 'Projects' },
+  { id: 'Sections', label: 'Sections' },
+  { id: 'Actions', label: 'Quick Actions' },
+];
+
 /**
- * Keyboard-accessible Ctrl+K / Cmd+K Cosmic Command Palette enabling rapid jumps
- * across Universe Planets, Project Worlds, quick actions, and diagnostic Easter egg.
+ * Keyboard-accessible Ctrl+K / Cmd+K organic Spotlight search overlay
+ * for navigating portfolio sections, deployed projects, and scene actions.
  */
 export function CommandPalette({
   isOpen,
@@ -38,6 +47,7 @@ export function CommandPalette({
   const { prefersReducedMotion } = useMotionPreference();
   const universeNav = useOptionalUniverseNavigation();
   const [query, setQuery] = useState('');
+  const [selectedGroup, setSelectedGroup] = useState<'All' | CommandGroup>('All');
   const [activeIndex, setActiveIndex] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -53,8 +63,8 @@ export function CommandPalette({
     const sectionActions: CommandAction[] = PORTFOLIO_SECTIONS.map((s) => ({
       id: `section-${s.id}`,
       group: 'Sections',
-      label: `Navigate to ${s.label}`,
-      hint: s.route,
+      label: s.label,
+      hint: s.route === '/' ? 'Home overview' : `Jump to ${s.label.toLowerCase()}`,
       onExecute: () => {
         navigateToSection(s.id, { universeNav, prefersReducedMotion });
         onClose();
@@ -84,7 +94,7 @@ export function CommandPalette({
         id: 'action-overview',
         group: 'Actions',
         label: 'Reset Solar Overview',
-        hint: 'Sun Camera',
+        hint: 'Recenter camera framing',
         onExecute: () => {
           universeNav?.resetSolarOverview();
           onClose();
@@ -93,8 +103,8 @@ export function CommandPalette({
       {
         id: 'action-warp',
         group: 'Actions',
-        label: 'Trigger Hyperspace Warp Burst',
-        hint: '3D Starfield',
+        label: 'Trigger Starfield Impulse',
+        hint: 'Subtle camera drift pulse',
         onExecute: () => {
           universeNav?.triggerWarpBurst();
           onClose();
@@ -104,7 +114,7 @@ export function CommandPalette({
         id: 'action-diagnostic',
         group: 'Actions',
         label: 'Toggle Telemetry Diagnostic HUD',
-        hint: 'Dev Easter Egg',
+        hint: 'Inspect runtime metrics',
         onExecute: () => {
           onToggleDiagnostic();
           onClose();
@@ -112,25 +122,28 @@ export function CommandPalette({
       },
     ];
 
-    return [...sectionActions, ...projectActions, ...utilityActions];
+    return [...projectActions, ...sectionActions, ...utilityActions];
   }, [onClose, onToggleDiagnostic, prefersReducedMotion, universeNav]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return actions;
-    return actions.filter(
-      (a) =>
+    return actions.filter((a) => {
+      if (selectedGroup !== 'All' && a.group !== selectedGroup) return false;
+      if (!q) return true;
+      return (
         a.label.toLowerCase().includes(q) ||
         a.hint.toLowerCase().includes(q) ||
-        a.group.toLowerCase().includes(q),
-    );
-  }, [actions, query]);
+        a.group.toLowerCase().includes(q)
+      );
+    });
+  }, [actions, query, selectedGroup]);
 
   const safeActiveIndex =
     filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : 0;
 
   const handleClose = () => {
     setQuery('');
+    setSelectedGroup('All');
     setActiveIndex(0);
     onClose();
   };
@@ -146,7 +159,7 @@ export function CommandPalette({
           onClick={(event) => {
             if (event.target === event.currentTarget) handleClose();
           }}
-          className="fixed inset-0 z-[70] flex items-start justify-center bg-[var(--surface-scrim)] px-4 pt-[12vh] backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-start justify-center bg-[#020307]/75 px-4 pt-[11vh] backdrop-blur-md"
         >
           <m.div
             ref={dialogRef}
@@ -158,10 +171,22 @@ export function CommandPalette({
             animate="visible"
             exit="exit"
             transition={prefersReducedMotion ? REDUCED_TRANSITION : undefined}
-            className="glass-surface-strong w-full max-w-[540px] overflow-hidden rounded-[var(--radius-modal)] border border-[var(--border-glass-strong)] shadow-[var(--shadow-elevated)]"
+            className="relative w-full max-w-[580px] overflow-hidden rounded-2xl border border-white/14 bg-[oklch(13%_0.016_258_/_0.92)] shadow-[0_28px_75px_rgba(2,3,7,0.85)] backdrop-blur-2xl"
           >
-            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3">
-              <Search className="size-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+            {/* Soft organic radial sheen along search header */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 h-48 w-96 -translate-x-1/2 rounded-full opacity-35 blur-3xl"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, rgba(129, 140, 248, 0.14) 50%, transparent 80%)',
+              }}
+            />
+
+            <div className="relative flex items-center gap-3 px-5 py-4">
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[var(--accent-primary)]">
+                <Search className="size-4" aria-hidden="true" />
+              </span>
               <input
                 ref={inputRef}
                 type="text"
@@ -187,25 +212,55 @@ export function CommandPalette({
                     filtered[safeActiveIndex].onExecute();
                   }
                 }}
-                placeholder="Jump to planet, project, or action..."
+                placeholder="Search projects, technologies, or sections…"
                 aria-label="Command search"
-                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                className="w-full bg-transparent text-[15px] font-normal text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleClose}
                 aria-label="Close command palette"
-                className="inline-flex min-h-[28px] min-w-[28px] items-center justify-center rounded-[var(--radius-chip)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+                className="inline-flex min-h-[30px] min-w-[30px] items-center justify-center rounded-full bg-white/[0.05] text-[var(--text-muted)] hover:bg-white/[0.1] hover:text-[var(--text-primary)] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="max-h-[55vh] overflow-y-auto p-2 space-y-1">
+            {/* Natural pill filter bar */}
+            <div className="relative flex flex-wrap items-center gap-1.5 border-y border-white/[0.07] px-5 py-2.5">
+              {FILTER_TABS.map((tab) => {
+                const isSelected = selectedGroup === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedGroup(tab.id);
+                      setActiveIndex(0);
+                    }}
+                    className={[
+                      'rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]',
+                      isSelected
+                        ? 'bg-white/14 text-[var(--text-primary)]'
+                        : 'text-[var(--text-muted)] hover:bg-white/[0.06] hover:text-[var(--text-secondary)]',
+                    ].join(' ')}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="max-h-[50vh] overflow-y-auto px-3 py-2.5 space-y-1">
               {filtered.length === 0 ? (
-                <p className="px-3 py-6 text-center text-xs text-[var(--text-muted)]">
-                  No matching planets or projects.
-                </p>
+                <div className="px-4 py-10 text-center space-y-1">
+                  <p className="text-sm font-medium text-[var(--text-secondary)]">
+                    Nothing matched &ldquo;{query}&rdquo;
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Try searching a project like AgriFlux, LearnFlow, or a section name.
+                  </p>
+                </div>
               ) : (
                 filtered.map((item, idx) => {
                   const isFocused = idx === safeActiveIndex;
@@ -232,33 +287,48 @@ export function CommandPalette({
                         item.onExecute();
                       }}
                       className={[
-                        'flex w-full items-center justify-between gap-3 rounded-[var(--radius-modal-inner)] px-3 py-2 text-left transition-colors duration-100 cursor-pointer',
+                        'group flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-all duration-150 cursor-pointer',
                         isFocused
-                          ? 'bg-white/10 text-[var(--text-primary)]'
-                          : 'text-[var(--text-secondary)] hover:bg-white/6',
+                          ? 'bg-white/[0.09] text-[var(--text-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                          : 'text-[var(--text-secondary)] hover:bg-white/[0.05]',
                       ].join(' ')}
                     >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <Icon className="size-3.5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
-                        <span className="text-xs sm:text-[13px] font-medium truncate">
-                          {item.label}
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={[
+                            'inline-flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors',
+                            isFocused
+                              ? 'bg-[var(--accent-secondary)]/18 text-[var(--accent-secondary)]'
+                              : 'bg-white/[0.04] text-[var(--text-muted)]',
+                          ].join(' ')}
+                        >
+                          <Icon className="size-3.5" aria-hidden="true" />
+                        </span>
+                        <span className="flex flex-col min-w-0">
+                          <span className="text-[13px] font-medium truncate">
+                            {item.label}
+                          </span>
+                          <span className="text-[11px] text-[var(--text-muted)] truncate">
+                            {item.hint}
+                          </span>
                         </span>
                       </span>
-                      <span className="inline-flex items-center gap-1.5 shrink-0 font-mono text-[10.5px] text-[var(--text-muted)]">
-                        <span>{item.hint}</span>
-                        <ArrowUpRight className="size-3" aria-hidden="true" />
-                      </span>
+                      <ArrowUpRight
+                        className={[
+                          'size-3.5 shrink-0 transition-opacity duration-150',
+                          isFocused ? 'opacity-90 text-[var(--text-primary)]' : 'opacity-0 group-hover:opacity-60',
+                        ].join(' ')}
+                        aria-hidden="true"
+                      />
                     </button>
                   );
                 })
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 px-4 py-2 font-mono text-[10px] text-[var(--text-muted)]">
-              <span className="inline-flex items-center gap-1">
-                <Command className="size-3" aria-hidden="true" /> ↑↓ Navigate · ↵ Run
-              </span>
-              <span>ESC Close</span>
+            <div className="flex items-center justify-between border-t border-white/[0.06] px-5 py-2.5 text-[11px] text-[var(--text-muted)]">
+              <span>Use arrow keys to browse · Enter to open</span>
+              <span>Esc to close</span>
             </div>
           </m.div>
         </div>
