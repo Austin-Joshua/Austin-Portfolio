@@ -117,12 +117,12 @@ export function CosmicCameraRig({
       const pitch = (isPortrait ? 0.44 : 0.34) + orbit.pitch - ptr.y * 0.08 - scrollVel * 0.025;
 
       const camX = heroLookX + Math.sin(yaw) * baseRadius;
-      const camY = Math.sin(pitch) * baseRadius * 0.72 + (isPortrait ? 1.85 : 1.1);
+      const camY = Math.sin(pitch) * baseRadius * 0.72 + (isPortrait ? 2.1 : 1.1);
       const camZ = Math.cos(yaw) * Math.cos(pitch) * baseRadius - scrollVel * 0.52;
 
       targetCamPosRef.current.set(camX, camY, camZ);
-      // Shift solar core slightly into the open upper mobile sky above Austin's reduced silhouette
-      targetLookAtRef.current.set(heroLookX, isPortrait ? -1.85 : isDesktop ? -0.35 : -0.1, 0);
+      // Elevate solar core into the upper mobile sky around the enlarged name and portrait
+      targetLookAtRef.current.set(heroLookX, isPortrait ? -2.25 : isDesktop ? -0.35 : -0.1, 0);
     } else {
       const focusSection =
         activeSection !== 'hero'

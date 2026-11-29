@@ -91,11 +91,11 @@ export function HeroSection({ profile = profileData }: HeroSectionProps) {
       >
         <div
           data-testid="hero-3d-stage"
-          className="pointer-events-none relative mx-auto flex h-[47dvh] min-h-[260px] max-h-[380px] sm:h-[52dvh] sm:max-h-[450px] lg:h-[calc(100dvh-4.25rem)] lg:min-h-[540px] lg:max-h-[1080px] w-full max-w-[96rem] items-end justify-center"
+          className="pointer-events-none relative mx-auto flex h-[62dvh] min-h-[340px] max-h-[530px] sm:h-[64dvh] sm:max-h-[580px] lg:h-[calc(100dvh-4.25rem)] lg:min-h-[540px] lg:max-h-[1080px] w-full max-w-[96rem] items-end justify-center"
         >
           {/* Full-length Monumental 3D Name layered directly behind Austin's silhouette */}
           <div
-            className="pointer-events-none absolute inset-x-0 -top-[22%] sm:-top-[16%] lg:top-[2%] z-0 flex flex-col items-center justify-center text-center select-none overflow-visible"
+            className="pointer-events-none absolute inset-x-0 -top-[14%] sm:-top-[11%] lg:top-[2%] z-0 flex flex-col items-center justify-center text-center select-none overflow-visible"
             style={{
               transform: prefersReducedMotion
                 ? undefined
@@ -105,7 +105,7 @@ export function HeroSection({ profile = profileData }: HeroSectionProps) {
           >
             <h1
               id="hero-heading"
-              className="font-display w-full text-[clamp(2.85rem,14vw,4.5rem)] sm:text-[clamp(4.5rem,17vw,8.25rem)] lg:text-[clamp(8.5rem,min(18.5vw,28dvh),17.5rem)] font-extrabold uppercase tracking-[0.02em] lg:tracking-[0.03em] leading-[0.84] text-[#eef3fb]/92 select-none"
+              className="font-display w-full text-[clamp(3.6rem,18vw,5.75rem)] sm:text-[clamp(5rem,17.5vw,8.5rem)] lg:text-[clamp(8.5rem,min(18.5vw,28dvh),17.5rem)] font-extrabold uppercase tracking-[0.02em] lg:tracking-[0.03em] leading-[0.84] text-[#eef3fb]/92 select-none"
               style={{
                 textShadow:
                   '0 2px 0 rgba(190,202,222,0.5), 0 5px 0 rgba(132,146,172,0.42), 0 12px 0 rgba(74,86,108,0.34), 0 28px 56px rgba(2,3,7,0.96)',

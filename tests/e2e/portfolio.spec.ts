@@ -829,6 +829,18 @@ test.describe('AJ Cosmic Universe — Production E2E Verification', () => {
     await page.mouse.move(10, 10);
     await expect(heroPortrait).toHaveAttribute('data-portrait-revealed', 'false');
 
+    // Enlarged mobile Hero stage & monumental name size at 390x844
+    const mobileHeroSizing = await page.evaluate(() => {
+      const stage = document.querySelector('[data-testid="hero-3d-stage"]')?.getBoundingClientRect();
+      const heading = document.getElementById('hero-heading')?.getBoundingClientRect();
+      return {
+        stageHeight: stage ? Math.round(stage.height) : 0,
+        headingHeight: heading ? Math.round(heading.height) : 0,
+      };
+    });
+    expect(mobileHeroSizing.stageHeight).toBeGreaterThanOrEqual(450);
+    expect(mobileHeroSizing.headingHeight).toBeGreaterThanOrEqual(105);
+
     // Mobile top-right Search icon opens Command Palette cleanly
     const mobileSearchBtn = page.getByTestId('mobile-search-trigger');
     await expect(mobileSearchBtn).toBeVisible();
@@ -858,6 +870,17 @@ test.describe('AJ Cosmic Universe — Production E2E Verification', () => {
         { timeout: 7000 },
       )
       .toMatchObject({ aligned: true });
+
+    // Mobile Neural Network renders full-height portrait topology and responds to neuron selection
+    const constellation = page.getByTestId('skills-constellation');
+    await constellation.scrollIntoViewIfNeeded();
+    const mobileGraph = constellation.locator('svg').first();
+    await expect(mobileGraph).toBeVisible();
+    const graphBox = await mobileGraph.boundingBox();
+    expect(graphBox?.height ?? 0).toBeGreaterThanOrEqual(400);
+    const pythonNeuron = mobileGraph.getByRole('button', { name: /Python neuron/i });
+    await pythonNeuron.click();
+    await expect(page.getByTestId('neural-pathway-readout')).toContainText('Python fires across');
   });
 
   test('supports bidirectional SideReveal scroll discovery (hidden offscreen, reveals on scroll down, hides when past, re-reveals on scroll up)', async ({
