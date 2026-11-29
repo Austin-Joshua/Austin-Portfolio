@@ -65,6 +65,37 @@
     );
   }
 
+  /* Tactile OKLCH optical shimmer highlight for primary interactive controls */
+  .btn-cosmic-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-cosmic-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 28%,
+      oklch(100% 0 0 / 0.24) 50%,
+      transparent 72%
+    );
+    transform: translateX(-110%);
+    transition: transform 420ms var(--ease-swiss);
+    pointer-events: none;
+  }
+
+  .btn-cosmic-shimmer:hover::after {
+    transform: translateX(110%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-cosmic-shimmer::after {
+      display: none;
+    }
+  }
+
   .portrait-cutout-img {
     transition: filter 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }

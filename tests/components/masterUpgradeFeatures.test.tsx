@@ -6,9 +6,11 @@ import { App } from '@/App';
 import { BlurredIconSwap } from '@/components/ui/BlurredIconSwap';
 import { FluidRevealCard } from '@/components/ui/FluidRevealCard';
 import { InteractiveIdentityEmblem } from '@/components/ui/InteractiveIdentityEmblem';
+import { KineticDecryptedText } from '@/components/ui/KineticDecryptedText';
 import { MagneticElement } from '@/components/ui/MagneticElement';
 import { ProjectArchitectureDiagram } from '@/components/ui/ProjectArchitectureDiagram';
 import { ProjectCarousel3D } from '@/components/ui/ProjectCarousel3D';
+import { ProjectStackChart } from '@/components/ui/ProjectStackChart';
 import { SkillsConstellation } from '@/components/ui/SkillsConstellation';
 import { MotionPreferenceProvider } from '@/context/MotionPreferenceContext';
 import { projectsData } from '@/data/projects';
@@ -40,7 +42,7 @@ describe('Master Upgrade Interactive Features', () => {
     expect(screen.queryByRole('dialog', { name: 'Cosmic Command Palette' })).not.toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-    const palette = screen.getByRole('dialog', { name: 'Cosmic Command Palette' });
+    const palette = await screen.findByRole('dialog', { name: 'Cosmic Command Palette' });
     expect(palette).toBeInTheDocument();
     expect(await axe(palette)).toHaveNoViolations();
 
@@ -123,6 +125,24 @@ describe('Master Upgrade Interactive Features', () => {
     );
     await user.click(screen.getByTestId('interactive-identity-emblem'));
     expect(screen.getByText('Momentum ×1')).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('renders KineticDecryptedText safely with sr-only copy and renders real-data ProjectStackChart', async () => {
+    const { container } = renderWithProviders(
+      <div>
+        <KineticDecryptedText text="Software & AI Engineer" />
+        <ProjectStackChart project={projectsData[0]} />
+      </div>,
+    );
+
+    const kineticEl = screen.getByTestId('kinetic-decrypted-text');
+    expect(kineticEl).toHaveTextContent('Software & AI Engineer');
+
+    const chartWrapper = screen.getByTestId('project-echarts-breakdown');
+    expect(chartWrapper).toBeInTheDocument();
+    expect(chartWrapper).toHaveTextContent('Layer Telemetry · AgriFlux vs Portfolio');
+    expect(screen.getByRole('img', { name: /Bar chart comparing AgriFlux technology layers/i })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 });

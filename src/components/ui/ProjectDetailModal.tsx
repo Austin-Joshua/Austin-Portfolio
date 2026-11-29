@@ -1,9 +1,11 @@
 import { ArrowUpRight, X } from 'lucide-react';
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { Suspense, lazy, useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { ProjectArchitectureDiagram } from '@/components/ui/ProjectArchitectureDiagram';
 import { TagChip } from '@/components/ui/TagChip';
+
+const LazyProjectStackChart = lazy(() => import('@/components/ui/ProjectStackChart'));
 import { useOptionalMotionPreference } from '@/context/MotionPreferenceContext';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { backdropVariants, createModalDialogVariants } from '@/motion/variants';
@@ -301,7 +303,19 @@ function ProjectDetailDialogInner({
           )}
 
           {validStack.length > 0 && (
-            <ProjectArchitectureDiagram project={project} />
+            <>
+              <ProjectArchitectureDiagram project={project} />
+              <Suspense
+                fallback={
+                  <div
+                    className="nested-surface h-[204px] border border-[var(--border-subtle)] bg-[var(--surface-glass-strong)]/40"
+                    aria-hidden="true"
+                  />
+                }
+              >
+                <LazyProjectStackChart project={project} />
+              </Suspense>
+            </>
           )}
 
           {validOutcomes.length > 0 && (

@@ -1,5 +1,5 @@
 import { LazyMotion, MotionConfig } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { CosmicIntroLoader } from '@/components/layout/CosmicIntroLoader';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
@@ -12,9 +12,14 @@ import { ExperienceSection } from '@/components/sections/ExperienceSection';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { ProjectsSection } from '@/components/sections/ProjectsSection';
 import { SkillsSection } from '@/components/sections/SkillsSection';
-import { CommandPalette } from '@/components/ui/CommandPalette';
 import { DeveloperEasterEgg } from '@/components/ui/DeveloperEasterEgg';
 import { ScrollToTopButton } from '@/components/ui/ScrollToTopButton';
+
+const LazyCommandPalette = lazy(() =>
+  import('@/components/ui/CommandPalette').then((mod) => ({
+    default: mod.CommandPalette,
+  })),
+);
 import {
   UniverseNavigationProvider,
   useUniverseNavigation,
@@ -189,11 +194,15 @@ function CosmicPortfolioShell() {
       </main>
       <ScrollToTopButton />
       <Footer />
-      <CommandPalette
-        isOpen={commandOpen}
-        onClose={() => setCommandOpen(false)}
-        onToggleDiagnostic={() => setDiagnosticOpen((prev) => !prev)}
-      />
+      {commandOpen && (
+        <Suspense fallback={null}>
+          <LazyCommandPalette
+            isOpen={commandOpen}
+            onClose={() => setCommandOpen(false)}
+            onToggleDiagnostic={() => setDiagnosticOpen((prev) => !prev)}
+          />
+        </Suspense>
+      )}
       <DeveloperEasterEgg
         isOpen={diagnosticOpen}
         onClose={() => setDiagnosticOpen(false)}

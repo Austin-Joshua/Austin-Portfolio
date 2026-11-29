@@ -679,6 +679,7 @@ test.describe('AJ Cosmic Universe — Production E2E Verification', () => {
     await civiqCard.click({ position: { x: 40, y: 90 } });
     await expect(page.getByRole('dialog', { name: 'CIVIQ' })).toBeVisible();
     await expect(page.getByTestId('project-architecture-diagram')).toBeVisible();
+    await expect(page.getByTestId('project-echarts-breakdown')).toBeVisible();
     await expect(page).toHaveURL(/\/projects\/civiq$/);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);

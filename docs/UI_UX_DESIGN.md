@@ -11,7 +11,7 @@
 AJ Cosmic Universe permanently unifies the portfolio under a single **Cosmic Night** (`#020307`) dark identity — removing light mode entirely — combining:
 1. **Interactive 3D Solar System & Morphing Particles:** Central pulsing `Sun` (**Austin Joshua**) orbited by six procedural Canvas2D-textured lit planets, atmospheric rings, moons, `ParticleMorphCloud` section transitions, and a two-layer scroll-velocity & warp-burst reactive `HyperspaceStarfield`.
 2. **Unified Sleek Typography (`Outfit` + `Plus Jakarta Sans`):** Self-hosted `woff2` fonts (`Outfit` 600/700/800 display, `Plus Jakarta Sans` 400/500/600 UI/body/metadata), refined sleek section scales (`--text-h2: 1.5rem -> 2.25rem`), alpha borders, and mathematically nested corner radii (`--radius-nested: calc(var(--radius-card) - 0.25rem)`).
-3. **OKLCH Dark Depth & Tactile Primitives:** Frosted cosmic surfaces layered in perceptual OKLCH (`oklch(11.5%..21.5%)`), paired with `FluidRevealCard`, `MagneticElement`, `BlurredIconSwap`, `InteractiveIdentityEmblem`, `ProjectCarousel3D`, `SkillsConstellation`, and `CommandPalette` (`Ctrl+K`).
+3. **OKLCH Dark Depth & Tactile Primitives:** Frosted cosmic surfaces layered in perceptual OKLCH (`oklch(11.5%..21.5%)`), paired with `FluidRevealCard`, `MagneticElement`, `BlurredIconSwap`, `KineticDecryptedText`, `.btn-cosmic-shimmer`, `InteractiveIdentityEmblem`, `ProjectCarousel3D`, lazy ECharts `ProjectStackChart`, `SkillsConstellation`, and lazy `CommandPalette` (`Ctrl+K`).
 
 ---
 

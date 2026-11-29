@@ -31,6 +31,8 @@ The architecture permanently unifies around a single **Cosmic Night (`#020307`)*
 | **3D Engine** | `three@0.187.0` + `@react-three/fiber@9.8.2` | Custom `extend()` tree-shaken R3F root mounting `SolarSystemScene` (`HyperspaceStarfield`, `SolarSystemPlanets`, `CosmicCameraRig`). |
 | **Scroll Motion** | `gsap@3.14.x` + `ScrollTrigger` | `ScrollProgressBar` and `AboutSection` hairline/parallax under `gsap.context()` + `gsap.matchMedia()`. |
 | **UI Motion** | `motion@12.x` (`LazyMotion` + `domMax` + `MotionConfig`) | Horizontal split-curtain `CosmicIntroLoader`, `ProjectDetailModal`, `ProjectsSection` filter transitions, `ContactSection` copy badge. |
+| **Case-Study Telemetry** | `echarts@^6.1.0` (`echarts/core` + `SVGRenderer`) | Lazy-loaded (`React.lazy`) real-repo stack layer comparison (`ProjectStackChart`) inside `ProjectDetailModal` (`0 KB` critical entry cost). |
+| **Toolkit Policy (Video 3)** | Selective native adaptation + 1 targeted chart dep | Adapted React Bits (`KineticDecryptedText`), KokonutUI (`.btn-cosmic-shimmer`), Watermelon editorial hierarchy; skipped `animejs` and template wrappers to avoid GSAP/Motion/token duplication. |
 | **Testing** | Vitest + RTL + `vitest-axe` + Playwright + `@axe-core/playwright` | Unit, component/a11y, physics, and cross-browser E2E verification (`Chromium`, `Firefox`, `WebKit`). |
 | **Hosting & Security** | Vercel (`vercel.json`) + GitHub Actions CI | Immutable caching + strict SHA-256 CSP header for pre-paint `<head>` script. |
 
@@ -70,7 +72,7 @@ Portfolio/
 │   │   └── ...                            # dataGuards, gyroParallax, projectFilters, scrollNavigation, skillCrossRef, slugValidation, soundEffects
 │   └── components/
 │       ├── layout/                        # CosmicIntroLoader, Navbar, DesktopSectionRail, ScrollProgressBar, SectionShell, SkipLink, Footer
-│       ├── ui/                            # CommandPalette, DeveloperEasterEgg, ProjectCarousel3D, ProjectArchitectureDiagram, SkillsConstellation, InteractiveIdentityEmblem, FluidRevealCard, MagneticElement, BlurredIconSwap, SolarSystemHud, ScrollToTopButton, HeroPortraitReveal, ProjectDetailModal, GlassCard, Button, TagChip, LiveAnnouncer
+│       ├── ui/                            # CommandPalette, DeveloperEasterEgg, ProjectCarousel3D, ProjectArchitectureDiagram, ProjectStackChart, SkillsConstellation, InteractiveIdentityEmblem, KineticDecryptedText, FluidRevealCard, MagneticElement, BlurredIconSwap, SolarSystemHud, ScrollToTopButton, HeroPortraitReveal, ProjectDetailModal, GlassCard, Button, TagChip, LiveAnnouncer
 │       └── sections/                      # HeroSection, AboutSection, SkillsSection, ProjectsSection, ExperienceSection, AchievementsSection, ContactSection
 └── tests/
     ├── unit/                              # phase4DataAndUtils, cosmicUniversePhysics, universeConfig, scrollProgress, slugValidation, useWebGLSupport

@@ -27,14 +27,14 @@ index.html (<head> Pre-Paint Script: data-theme="dark", intro pre-check, SEO/fav
            │    │    └─ CosmicCameraRig (reconciles Explore orbit & Guided planet framing)
            │    └─ [No WebGL / Reduced Motion / Error] UniverseFallback (pitch-black cosmic SVG)
            ├─► <main id="main-content">
-           │    ├─ #hero         Sun Overview (Flat 2D fluid-hover/click HeroPortraitReveal, Magnetic CTAs, SolarSystemHud)
+           │    ├─ #hero         Sun Overview (Flat 2D fluid-hover/click HeroPortraitReveal, KineticDecryptedText role, Magnetic CTAs, SolarSystemHud)
            │    ├─ #about        Terra Cyan · Identity (FluidRevealCard dossier, InteractiveIdentityEmblem, Résumé)
            │    ├─ #skills       Aether Violet · Molecular Core (SkillsConstellation + atomic clusters + cross-refs)
-           │    ├─ #projects     Pyros Amber · Flagship Systems (Filters + ProjectCarousel3D + modal w/ Architecture Diagram)
+           │    ├─ #projects     Pyros Amber · Flagship Systems (Filters + ProjectCarousel3D + modal w/ Architecture Diagram & lazy ECharts Telemetry)
            │    ├─ #experience   Viridis Teal · Trajectory Arc (Emerald trajectory schematic + factual empty state)
            │    ├─ #achievements Solstice Gold · Constellation (3 verified hackathon awards + certs/leadership)
            │    └─ #contact      Nova Rose · Signal Relay (mailto + BlurredIconSwap Copy + socials)
-           └─► Footer + ScrollToTopButton + CommandPalette (Ctrl+K) + DeveloperEasterEgg + Portal(ProjectDetailModal)
+           └─► Footer + ScrollToTopButton + Lazy CommandPalette (Ctrl+K) + DeveloperEasterEgg + Portal(ProjectDetailModal)
 ```
 
 ---

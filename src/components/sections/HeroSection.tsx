@@ -2,6 +2,7 @@ import { Compass, Download, FolderGit2, Mail } from 'lucide-react';
 import { useEffect, useState, type MouseEvent, type PointerEvent } from 'react';
 import { SectionShell } from '@/components/layout/SectionShell';
 import { HeroPortraitReveal } from '@/components/ui/HeroPortraitReveal';
+import { KineticDecryptedText } from '@/components/ui/KineticDecryptedText';
 import { MagneticElement } from '@/components/ui/MagneticElement';
 import { SolarSystemHud } from '@/components/ui/SolarSystemHud';
 import { useMotionPreference } from '@/context/MotionPreferenceContext';
@@ -129,7 +130,7 @@ export function HeroSection({ profile = profileData }: HeroSectionProps) {
           <div className="pointer-events-auto flex flex-col items-start text-left gap-1.5 max-w-[16rem] xl:max-w-[20.5rem] 2xl:max-w-[22.5rem] absolute left-3 xl:left-6 bottom-6 xl:bottom-9 z-20">
             {hasRole && profile.roleLabel && (
               <p className="font-sans text-[11px] xl:text-xs font-medium tracking-[0.04em] text-[var(--planet-sun)]/95 [text-shadow:0_2px_12px_rgba(2,3,7,0.9)]">
-                {profile.roleLabel}
+                <KineticDecryptedText text={profile.roleLabel} />
               </p>
             )}
 
