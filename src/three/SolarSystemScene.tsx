@@ -86,7 +86,11 @@ export function SolarSystemScene({
   };
 
   const orbitScale =
-    viewportAspect < 0.85 || qualityTier.tier === 'mobile-conserving' ? 0.92 : 1.0;
+    viewportAspect < 0.85
+      ? 0.62
+      : qualityTier.tier === 'mobile-conserving'
+        ? 0.9
+        : 1.0;
 
   return (
     <>

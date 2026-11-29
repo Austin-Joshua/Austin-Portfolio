@@ -111,7 +111,7 @@ export function SectionShell({
       id={id}
       aria-labelledby={resolvedLabelledBy}
       className={[
-        'pointer-events-none scroll-mt-[var(--nav-offset)] section-rhythm overflow-x-clip',
+        'pointer-events-none scroll-mt-0 md:scroll-mt-[var(--nav-offset)] section-rhythm overflow-x-clip min-h-[calc(100dvh-4.5rem)] md:min-h-0 flex flex-col justify-center md:block',
         withDivider ? 'border-t border-[var(--border-subtle)]' : '',
         className,
       ]

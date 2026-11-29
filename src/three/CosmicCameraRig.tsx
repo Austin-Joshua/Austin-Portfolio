@@ -109,20 +109,20 @@ export function CosmicCameraRig({
       const orbit = orbitControlRef.current ?? { yaw: 0, pitch: 0, zoom: 1 };
       const isDesktop = qualityTier.tier === 'desktop-high';
       const pulse = readPulse('sun');
-      // Center the solar core symmetrically behind Austin's Hero silhouette so planets frame cleanly on both desktop & mobile
       const heroLookX = 0;
       const baseRadius =
-        ((isPortrait ? 21.4 : isDesktop ? 17.6 : 19.6) * (1 - pulse * 0.04)) /
+        ((isPortrait ? 20.8 : isDesktop ? 17.6 : 19.6) * (1 - pulse * 0.04)) /
         Math.max(0.75, Math.min(1.4, orbit.zoom));
       const yaw = orbit.yaw + ptr.x * 0.16;
-      const pitch = (isPortrait ? 0.38 : 0.34) + orbit.pitch - ptr.y * 0.08 - scrollVel * 0.025;
+      const pitch = (isPortrait ? 0.44 : 0.34) + orbit.pitch - ptr.y * 0.08 - scrollVel * 0.025;
 
       const camX = heroLookX + Math.sin(yaw) * baseRadius;
-      const camY = Math.sin(pitch) * baseRadius * 0.72 + (isPortrait ? 1.65 : 1.1);
+      const camY = Math.sin(pitch) * baseRadius * 0.72 + (isPortrait ? 1.85 : 1.1);
       const camZ = Math.cos(yaw) * Math.cos(pitch) * baseRadius - scrollVel * 0.52;
 
       targetCamPosRef.current.set(camX, camY, camZ);
-      targetLookAtRef.current.set(heroLookX, isPortrait ? 0.45 : isDesktop ? -0.35 : -0.1, 0);
+      // Shift solar core slightly into the open upper mobile sky above Austin's reduced silhouette
+      targetLookAtRef.current.set(heroLookX, isPortrait ? -1.85 : isDesktop ? -0.35 : -0.1, 0);
     } else {
       const focusSection =
         activeSection !== 'hero'

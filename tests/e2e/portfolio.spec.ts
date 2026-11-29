@@ -786,7 +786,7 @@ test.describe('AJ Cosmic Universe — Production E2E Verification', () => {
       });
 
       expect(topCheck.overflowX, `Overflow at ${width}px`).toBeLessThanOrEqual(0);
-      expect(topCheck.controlsCount, `Mobile top AJ logo control only at ${width}px`).toBe(1);
+      expect(topCheck.controlsCount, `Mobile top AJ logo + Search controls at ${width}px`).toBe(2);
       expect(topCheck.controlsInBounds, `Utility bounds & >=44px target at ${width}px`).toBe(true);
       expect(topCheck.anyOverlapAtTop, `Hero overlap at top ${width}px`).toBe(false);
 
@@ -828,6 +828,36 @@ test.describe('AJ Cosmic Universe — Production E2E Verification', () => {
     await expect(heroToggle).toHaveAttribute('aria-pressed', 'false');
     await page.mouse.move(10, 10);
     await expect(heroPortrait).toHaveAttribute('data-portrait-revealed', 'false');
+
+    // Mobile top-right Search icon opens Command Palette cleanly
+    const mobileSearchBtn = page.getByTestId('mobile-search-trigger');
+    await expect(mobileSearchBtn).toBeVisible();
+    await mobileSearchBtn.click();
+    const searchDialog = page.getByRole('dialog');
+    await expect(searchDialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(searchDialog).toBeHidden();
+
+    // Navigating to Skills on mobile isolates #skills cleanly at the top without #about peeking
+    await page.locator('a[href="/skills"]:visible').first().click();
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const about = document.getElementById('about')?.getBoundingClientRect();
+            const skills = document.getElementById('skills')?.getBoundingClientRect();
+            const aboutBottom = about ? Math.round(about.bottom) : 9999;
+            const skillsTop = skills ? Math.round(skills.top) : 9999;
+            return {
+              aligned: skillsTop >= -4 && skillsTop < 48 && aboutBottom <= 24,
+              aboutBottom,
+              skillsTop,
+              scrollY: Math.round(window.scrollY),
+            };
+          }),
+        { timeout: 7000 },
+      )
+      .toMatchObject({ aligned: true });
   });
 
   test('supports bidirectional SideReveal scroll discovery (hidden offscreen, reveals on scroll down, hides when past, re-reveals on scroll up)', async ({

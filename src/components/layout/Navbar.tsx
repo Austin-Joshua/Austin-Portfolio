@@ -155,8 +155,8 @@ export function Navbar({ scrollProgressRef }: NavbarProps) {
             <ScrollProgressBar scrollProgressRef={scrollProgressRef} />
           </div>
 
-          {/* Mobile minimal floating AJ emblem badge */}
-          <div className="flex md:hidden items-center justify-start">
+          {/* Mobile minimal top bar: AJ emblem left + Search icon right */}
+          <div className="flex md:hidden items-center justify-between gap-3">
             <a
               href={getSectionRoute('hero')}
               onClick={(event) => handleAnchorClick(event, 'hero')}
@@ -171,6 +171,22 @@ export function Navbar({ scrollProgressRef }: NavbarProps) {
                 className="h-8 w-8 rounded-full object-contain"
               />
             </a>
+
+            <button
+              type="button"
+              data-testid="mobile-search-trigger"
+              onMouseEnter={preloadCommandPaletteChunk}
+              onFocus={preloadCommandPaletteChunk}
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.dispatchEvent(new CustomEvent('aj-open-command-palette'));
+                }
+              }}
+              aria-label="Search portfolio"
+              className="glass-surface pointer-events-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--text-primary)] hover:border-white/25 transition-transform duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+            >
+              <Search className="size-4 shrink-0" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </header>
@@ -207,7 +223,7 @@ export function Navbar({ scrollProgressRef }: NavbarProps) {
                 className={[
                   'relative inline-flex min-h-[44px] min-w-0 w-full flex-col items-center justify-center gap-1',
                   'px-0.5 py-1.5 rounded-[var(--radius-control)]',
-                  'font-sans text-[9.5px] sm:text-[10.5px] leading-tight tracking-[-0.02em]',
+                  'font-sans text-[8.5px] sm:text-[10.5px] leading-tight tracking-[-0.04em]',
                   'transition-colors duration-200 active:scale-95',
                   'focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[2px]',
                   isActive
