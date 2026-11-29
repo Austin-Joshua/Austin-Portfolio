@@ -59,7 +59,7 @@ describe('Canonical Portfolio Route Registry', () => {
       isUnknownPath: false,
     });
 
-    expect(buildRouteTitle('hero')).toBe('Austin Joshua — AJ Cosmic Universe');
+    expect(buildRouteTitle('hero')).toBe('Austin Joshua Portfolio');
     expect(buildRouteTitle('achievements')).toBe('Achievements — Austin Joshua');
     expect(buildRouteTitle('projects', 'AgriFlux')).toBe(
       'AgriFlux — Projects | Austin Joshua',

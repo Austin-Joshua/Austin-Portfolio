@@ -7,13 +7,14 @@ import {
   Color,
   DoubleSide,
   ShaderMaterial,
+  type CanvasTexture,
   type Group,
   type Mesh,
   type MeshBasicMaterial,
   type MeshStandardMaterial,
 } from 'three';
 import {
-  createPlanetaryRingTexture,
+  createMoonTextures,
   createPlanetTextures,
   createSolarTexture,
 } from '@/three/planetTextures';
@@ -39,14 +40,15 @@ export interface SolarSystemPlanetsProps {
 }
 
 /**
- * Custom soft Fresnel BackSide atmospheric halo shader.
- * Evaluates to zero opacity right at the outer silhouette limb so no hard circular
- * outline ever appears around planets or the Sun.
+ * Physically inspired BackSide Rayleigh atmospheric limb shader.
+ * Couples zero-edge Fresnel falloff with world-space solar phase scatter so the sunlit
+ * planetary horizon glows crisply while the night hemisphere blends smoothly into deep space.
  */
 function createAtmosphericHaloMaterial(
   hexColor: string,
   shellRatio: number,
   initialIntensity: number,
+  phaseBias = 0.42,
 ): ShaderMaterial {
   const cosAtInnerLimb = Math.sqrt(
     Math.max(0.05, 1 - 1 / (shellRatio * shellRatio)),
@@ -60,12 +62,18 @@ function createAtmosphericHaloMaterial(
       uColor: { value: new Color(hexColor) },
       uIntensity: { value: initialIntensity },
       uMaxCos: { value: cosAtInnerLimb },
+      uPhaseBias: { value: phaseBias },
     },
     vertexShader: `
       varying vec3 vViewNormal;
       varying vec3 vViewDir;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
       void main() {
-        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+        vWorldPos = worldPosition.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        vec4 mvPosition = viewMatrix * worldPosition;
         vViewNormal = normalize(normalMatrix * normal);
         vViewDir = normalize(-mvPosition.xyz);
         gl_Position = projectionMatrix * mvPosition;
@@ -75,15 +83,101 @@ function createAtmosphericHaloMaterial(
       uniform vec3 uColor;
       uniform float uIntensity;
       uniform float uMaxCos;
+      uniform float uPhaseBias;
       varying vec3 vViewNormal;
       varying vec3 vViewDir;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
       void main() {
-        // On a BackSide shell, normal points away from camera; -dot(N, V) is 0 at outer edge
-        // and increases smoothly toward the inner planet limb where it peaks without hard cutoffs.
         float rimCos = clamp(-dot(normalize(vViewNormal), normalize(vViewDir)), 0.0, 1.0);
         float normRim = clamp(rimCos / max(uMaxCos, 0.001), 0.0, 1.0);
-        float alpha = pow(normRim, 2.8) * smoothstep(0.0, 0.25, normRim) * uIntensity;
+        vec3 toSun = normalize(-vWorldPos + vec3(0.0001));
+        float sunScatter = clamp(dot(normalize(vWorldNormal), toSun) * 0.5 + 0.5, 0.0, 1.0);
+        float phaseMod = mix(uPhaseBias, 1.12, pow(sunScatter, 1.25));
+        float alpha = pow(normRim, 2.6) * smoothstep(0.0, 0.24, normRim) * uIntensity * phaseMod;
         gl_FragColor = vec4(uColor, alpha);
+      }
+    `,
+  });
+}
+
+/**
+ * Radial GLSL planetary ring shader computing exact polar distance in ring-local XY coordinates
+ * with anti-aliased Cassini & Encke gaps, fine optical dust density bands, solar lighting,
+ * and genuine planet night-side shadow projection across the rear arc of the ring.
+ */
+function createPlanetaryRingShaderMaterial(
+  primaryHex: string,
+  rimHex: string,
+  innerRadius: number,
+  outerRadius: number,
+  planetRadius: number,
+): ShaderMaterial {
+  return new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+    uniforms: {
+      uPrimary: { value: new Color(primaryHex) },
+      uRim: { value: new Color(rimHex) },
+      uInnerR: { value: innerRadius },
+      uOuterR: { value: outerRadius },
+      uPlanetR: { value: planetRadius },
+      uOpacity: { value: 0.78 },
+    },
+    vertexShader: `
+      varying vec3 vLocalPos;
+      varying vec3 vWorldPos;
+      varying vec3 vPlanetCenter;
+      void main() {
+        vLocalPos = position;
+        vPlanetCenter = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+        vWorldPos = worldPosition.xyz;
+        gl_Position = projectionMatrix * viewMatrix * worldPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uPrimary;
+      uniform vec3 uRim;
+      uniform float uInnerR;
+      uniform float uOuterR;
+      uniform float uPlanetR;
+      uniform float uOpacity;
+      varying vec3 vLocalPos;
+      varying vec3 vWorldPos;
+      varying vec3 vPlanetCenter;
+
+      void main() {
+        float dist = length(vLocalPos.xy);
+        float r = clamp((dist - uInnerR) / max(uOuterR - uInnerR, 0.001), 0.0, 1.0);
+
+        float innerFade = smoothstep(0.01, 0.14, r);
+        float outerFade = 1.0 - smoothstep(0.86, 0.99, r);
+
+        // Concentric Saturnian Cassini + Encke gaps & silky optical density wavelets
+        float cassini = mix(0.08, 1.0, smoothstep(0.018, 0.048, abs(r - 0.61)));
+        float encke = mix(0.22, 1.0, smoothstep(0.008, 0.022, abs(r - 0.84)));
+        float macroBands = 0.68 + 0.32 * sin(r * 26.0) * cos(r * 11.0);
+        float fineDust = 0.84 + 0.16 * sin(r * 86.0 + 0.6);
+
+        vec3 rel = vWorldPos - vPlanetCenter;
+        vec3 sunDir = normalize(-vPlanetCenter + vec3(0.0001));
+        float alongSun = dot(rel, sunDir);
+        vec3 perpToSun = rel - sunDir * alongSun;
+        float cylDist = length(perpToSun);
+        // Planet casts soft umbra/penumbra shadow on ring regions behind planet away from Sun
+        float shadowFactor = alongSun < 0.0
+          ? smoothstep(uPlanetR * 0.86, uPlanetR * 1.12, cylDist)
+          : 1.0;
+
+        vec3 iceTint = mix(uPrimary, vec3(0.88, 0.90, 0.94), 0.42);
+        vec3 ridgeTint = mix(uRim, vec3(0.96, 0.97, 0.99), 0.52);
+        vec3 color = mix(iceTint, ridgeTint, smoothstep(0.45, 0.95, macroBands)) * mix(0.24, 1.05, shadowFactor);
+
+        float alpha = clamp(innerFade * outerFade * cassini * encke * macroBands * fineDust * uOpacity, 0.0, 0.92);
+        if (alpha < 0.01) discard;
+        gl_FragColor = vec4(color, alpha);
       }
     `,
   });
@@ -100,6 +194,7 @@ function OrbitingPlanet({
   onSelectPlanet,
   elapsedTimeRef,
   planetPulseRef,
+  moonTexture,
 }: {
   planet: PlanetDefinition;
   orbitScale: number;
@@ -111,6 +206,7 @@ function OrbitingPlanet({
   onSelectPlanet: (id: PlanetId) => void;
   elapsedTimeRef: RefObject<number>;
   planetPulseRef?: RefObject<Record<PlanetId, number>>;
+  moonTexture: { map: CanvasTexture; bumpMap: CanvasTexture };
 }) {
   const groupRef = useRef<Group>(null);
   const sphereRef = useRef<Mesh>(null);
@@ -127,15 +223,21 @@ function OrbitingPlanet({
     () => createPlanetTextures(planet),
     [planet],
   );
-  const ringTexture = useMemo(
+  const ringMaterial = useMemo(
     () =>
       planet.hasRing
-        ? createPlanetaryRingTexture(planet.color, planet.rimColor)
+        ? createPlanetaryRingShaderMaterial(
+            planet.color,
+            planet.rimColor,
+            planet.radius * 1.38,
+            planet.radius * 2.22,
+            planet.radius,
+          )
         : null,
-    [planet.hasRing, planet.color, planet.rimColor],
+    [planet.hasRing, planet.color, planet.rimColor, planet.radius],
   );
   const atmosphereMaterial = useMemo(
-    () => createAtmosphericHaloMaterial(planet.rimColor, 1.18, 0.24),
+    () => createAtmosphericHaloMaterial(planet.rimColor, 1.2, 0.34, 0.34),
     [planet.rimColor],
   );
 
@@ -145,11 +247,11 @@ function OrbitingPlanet({
       planetTextures.bumpMap.dispose();
       planetTextures.roughnessMap?.dispose();
       planetTextures.cloudMap?.dispose();
-      ringTexture?.dispose();
+      ringMaterial?.dispose();
       atmosphereMaterial.dispose();
       if (typeof document !== 'undefined') document.body.style.cursor = 'auto';
     };
-  }, [planetTextures, ringTexture, atmosphereMaterial]);
+  }, [planetTextures, ringMaterial, atmosphereMaterial]);
 
   const isHighlighted = isHovered || isSelected;
 
@@ -212,14 +314,21 @@ function OrbitingPlanet({
     const haloUniform = haloMat?.uniforms?.uIntensity;
     if (haloUniform) {
       const targetHalo =
-        (isHovered ? 0.48 : isSelected ? 0.34 : 0.21) + rawPulse * 0.26;
+        (isHovered ? 0.56 : isSelected ? 0.4 : 0.27) + rawPulse * 0.26;
       haloUniform.value +=
         (targetHalo - haloUniform.value) * (prefersReducedMotion ? 1 : 0.16);
     }
 
+    const rMat = ringRef.current?.material as ShaderMaterial | undefined;
+    const rOpacity = rMat?.uniforms?.uOpacity;
+    if (rOpacity) {
+      const targetRingOp = isHighlighted ? 0.92 : 0.74;
+      rOpacity.value += (targetRingOp - rOpacity.value) * (prefersReducedMotion ? 1 : 0.16);
+    }
+
     if (matRef.current) {
       const targetEmissive =
-        (isHovered ? 0.17 : isSelected ? 0.095 : 0.032) + rawPulse * 0.18;
+        (isHovered ? 0.18 : isSelected ? 0.11 : 0.045) + rawPulse * 0.18;
       matRef.current.emissiveIntensity +=
         (targetEmissive - matRef.current.emissiveIntensity) *
         (prefersReducedMotion ? 1 : 0.16);
@@ -232,23 +341,22 @@ function OrbitingPlanet({
     planet.bandStyle === 'molecular';
   const r = planet.radius;
   const orbitR = planet.orbitRadius * orbitScale;
-  const sphereSegs = qualityTier.tier === 'desktop-high' ? 44 : 30;
-  const bumpScale = isGasGiant ? 0.016 : 0.048;
+  const sphereSegs = qualityTier.tier === 'desktop-high' ? 48 : 38;
+  const bumpScale = isGasGiant ? 0.018 : 0.052;
   const roughness =
-    planet.bandStyle === 'oceanic' ? 0.94 : isGasGiant ? 0.66 : 0.92;
+    planet.bandStyle === 'oceanic' ? 0.94 : isGasGiant ? 0.64 : 0.9;
   const axialTilt = (planet.inclination || 0.06) * 1.45 + 0.09;
 
-  const showMoons = qualityTier.tier !== 'mobile-conserving';
+  // Render moons & inclined lunar orbits across ALL viewport tiers (desktop, tablet, mobile)
   const moons = useMemo(() => {
-    const count = showMoons ? planet.moonCount : 0;
-    return Array.from({ length: count }, (_, idx) => ({
+    return Array.from({ length: planet.moonCount }, (_, idx) => ({
       id: `${planet.id}-moon-${idx}`,
       orbit: r * (1.72 + idx * 0.48),
-      size: Math.max(0.055, r * (0.14 - idx * 0.03)),
+      size: Math.max(0.06, r * (0.145 - idx * 0.03)),
       angle: idx * 2.2 + planet.initialAngle,
       tilt: idx === 0 ? 0.2 : -0.26,
     }));
-  }, [showMoons, planet.id, planet.moonCount, planet.initialAngle, r]);
+  }, [planet.id, planet.moonCount, planet.initialAngle, r]);
 
   const handleOver = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
@@ -320,25 +428,17 @@ function OrbitingPlanet({
             </mesh>
           )}
 
-          {/* Saturnian multi-band planetary rings */}
-          {ringTexture && (
+          {/* Saturnian / Jovian multi-band planetary rings with concentric gaps & planet shadow */}
+          {ringMaterial && (
             <mesh
               ref={ringRef}
               rotation={[Math.PI / 2.35, 0.26, 0]}
               onPointerOver={handleOver}
               onPointerOut={handleOut}
               onClick={handleClick}
+              material={ringMaterial}
             >
-              <ringGeometry args={[r * 1.38, r * 2.18, 72]} />
-              <meshStandardMaterial
-                map={ringTexture}
-                transparent
-                side={DoubleSide}
-                roughness={0.85}
-                metalness={0.04}
-                opacity={isHighlighted ? 0.88 : 0.64}
-                depthWrite={false}
-              />
+              <ringGeometry args={[r * 1.38, r * 2.22, 96]} />
             </mesh>
           )}
 
@@ -365,22 +465,22 @@ function OrbitingPlanet({
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
 
-        {/* Soft seamless Fresnel atmospheric limb glow (zero hard outer edge) */}
-        <mesh ref={haloMeshRef} scale={1.18} material={atmosphereMaterial}>
-          <sphereGeometry args={[r, 32, 32]} />
+        {/* Soft seamless Fresnel Rayleigh atmospheric limb glow */}
+        <mesh ref={haloMeshRef} scale={1.2} material={atmosphereMaterial}>
+          <sphereGeometry args={[r, sphereSegs, sphereSegs]} />
         </mesh>
 
-        {/* Orbiting rocky satellites with inclined orbital hairlines */}
+        {/* Orbiting cratered rocky satellites with inclined orbital hairlines */}
         {moons.length > 0 && (
           <group ref={moonGroupRef}>
             {moons.map((moon, mIdx) => (
               <group key={moon.id} rotation={[moon.tilt, 0, mIdx * 0.28]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
-                  <torusGeometry args={[moon.orbit, 0.004, 6, 56]} />
+                  <torusGeometry args={[moon.orbit, 0.0045, 8, 72]} />
                   <meshBasicMaterial
                     color={isHighlighted ? planet.rimColor : COSMIC_PALETTE.orbitTrack}
                     transparent
-                    opacity={isHighlighted ? 0.34 : 0.14}
+                    opacity={isHighlighted ? 0.42 : 0.18}
                     depthWrite={false}
                   />
                 </mesh>
@@ -391,11 +491,14 @@ function OrbitingPlanet({
                     Math.sin(moon.angle) * moon.orbit,
                   ]}
                 >
-                  <sphereGeometry args={[moon.size, 16, 16]} />
+                  <sphereGeometry args={[moon.size, 22, 22]} />
                   <meshStandardMaterial
-                    color={mIdx % 2 === 0 ? '#BCC6D8' : '#96A4B8'}
-                    roughness={0.86}
-                    metalness={0.05}
+                    map={moonTexture.map}
+                    bumpMap={moonTexture.bumpMap}
+                    bumpScale={0.024}
+                    color={mIdx % 2 === 0 ? '#E2E8F2' : '#B8C4D8'}
+                    roughness={0.88}
+                    metalness={0.04}
                   />
                 </mesh>
               </group>
@@ -420,18 +523,27 @@ export function SolarSystemPlanets({
 }: SolarSystemPlanetsProps) {
   const sunRef = useRef<Mesh>(null);
   const sunHaloRef = useRef<Mesh>(null);
+  const sunOuterHaloRef = useRef<Mesh>(null);
   const sunTexture = useMemo(() => createSolarTexture(), []);
+  const sharedMoonTexture = useMemo(() => createMoonTextures(29), []);
   const sunCoronaMaterial = useMemo(
-    () => createAtmosphericHaloMaterial(COSMIC_PALETTE.sunCorona, 1.38, 0.56),
+    () => createAtmosphericHaloMaterial('#FFCC70', 1.24, 0.72, 1.0),
+    [],
+  );
+  const sunOuterCoronaMaterial = useMemo(
+    () => createAtmosphericHaloMaterial(COSMIC_PALETTE.sunCorona, 1.62, 0.34, 1.0),
     [],
   );
 
   useEffect(() => {
     return () => {
       sunTexture.dispose();
+      sharedMoonTexture.map.dispose();
+      sharedMoonTexture.bumpMap.dispose();
       sunCoronaMaterial.dispose();
+      sunOuterCoronaMaterial.dispose();
     };
-  }, [sunTexture, sunCoronaMaterial]);
+  }, [sunTexture, sharedMoonTexture, sunCoronaMaterial, sunOuterCoronaMaterial]);
 
   const isSunActive = hoveredPlanet === 'sun' || selectedPlanet === 'sun';
 
@@ -451,8 +563,14 @@ export function SolarSystemPlanets({
     const haloMat = sunHaloRef.current?.material as ShaderMaterial | undefined;
     const haloUniform = haloMat?.uniforms?.uIntensity;
     if (haloUniform) {
-      const targetIntensity = (isSunActive ? 0.68 : 0.48) + sunPulse * 0.22;
+      const targetIntensity = (isSunActive ? 0.84 : 0.68) + sunPulse * 0.24;
       haloUniform.value += (targetIntensity - haloUniform.value) * (prefersReducedMotion ? 1 : 0.12);
+    }
+    const outerMat = sunOuterHaloRef.current?.material as ShaderMaterial | undefined;
+    const outerUniform = outerMat?.uniforms?.uIntensity;
+    if (outerUniform) {
+      const targetOuter = (isSunActive ? 0.44 : 0.3) + sunPulse * 0.16;
+      outerUniform.value += (targetOuter - outerUniform.value) * (prefersReducedMotion ? 1 : 0.12);
     }
   });
 
@@ -480,20 +598,23 @@ export function SolarSystemPlanets({
       {/* Central Sun Star Core */}
       <group>
         <mesh ref={sunRef}>
-          <sphereGeometry args={[1.1, 44, 44]} />
+          <sphereGeometry args={[1.15, 48, 48]} />
           <meshStandardMaterial
             map={sunTexture}
-            roughness={0.85}
+            roughness={0.78}
             metalness={0.0}
-            emissive={new Color('#FFA844')}
+            emissive={new Color('#FFAE48')}
             emissiveMap={sunTexture}
-            emissiveIntensity={isSunActive ? 1.55 : 1.32}
+            emissiveIntensity={isSunActive ? 1.72 : 1.48}
           />
         </mesh>
 
-        {/* Smooth Fresnel radial solar corona fading continuously to zero at outer boundary */}
-        <mesh ref={sunHaloRef} scale={1.38} material={sunCoronaMaterial}>
-          <sphereGeometry args={[1.1, 36, 36]} />
+        {/* Inner hot chromosphere & extended soft solar corona */}
+        <mesh ref={sunHaloRef} scale={1.24} material={sunCoronaMaterial}>
+          <sphereGeometry args={[1.15, 40, 40]} />
+        </mesh>
+        <mesh ref={sunOuterHaloRef} scale={1.62} material={sunOuterCoronaMaterial}>
+          <sphereGeometry args={[1.15, 40, 40]} />
         </mesh>
 
         {/* Generous invisible pointer collider matching solar corona so hovering/clicking Sun redirects reliably */}
@@ -502,17 +623,17 @@ export function SolarSystemPlanets({
           onPointerOut={handleSunOut}
           onClick={handleSunClick}
         >
-          <sphereGeometry args={[1.65, 24, 24]} />
+          <sphereGeometry args={[1.68, 24, 24]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
 
         {/* Physical inverse-square-like solar light illuminating planet terminators */}
         <pointLight
           position={[0, 0, 0]}
-          intensity={32}
-          distance={54}
-          decay={1.2}
-          color="#FFE3B3"
+          intensity={38}
+          distance={58}
+          decay={1.15}
+          color="#FFE8C2"
         />
       </group>
 
@@ -530,6 +651,7 @@ export function SolarSystemPlanets({
           onSelectPlanet={onSelectPlanet}
           elapsedTimeRef={elapsedTimeRef}
           planetPulseRef={planetPulseRef}
+          moonTexture={sharedMoonTexture}
         />
       ))}
     </group>

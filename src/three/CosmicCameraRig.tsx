@@ -22,6 +22,7 @@ export interface CosmicCameraRigProps {
   hoveredPlanet: PlanetId | null;
   hoveredBodyRef?: RefObject<PlanetId | null>;
   orbitScale: number;
+  viewportAspect?: number;
   prefersReducedMotion: boolean;
   qualityTier: QualityTierConfig;
   pointerRef: RefObject<UniversePointerVector>;
@@ -43,6 +44,7 @@ export function CosmicCameraRig({
   hoveredPlanet,
   hoveredBodyRef,
   orbitScale,
+  viewportAspect = 1.6,
   prefersReducedMotion,
   qualityTier,
   pointerRef,
@@ -101,24 +103,26 @@ export function CosmicCameraRig({
       return ageMs <= 0 ? 1.15 : Math.exp(-ageMs / 420);
     };
 
+    const isPortrait = viewportAspect < 0.85;
+
     if (isExploreOverview) {
       const orbit = orbitControlRef.current ?? { yaw: 0, pitch: 0, zoom: 1 };
       const isDesktop = qualityTier.tier === 'desktop-high';
       const pulse = readPulse('sun');
-      // Center the solar core symmetrically behind Austin's Hero silhouette so planets frame both left & right
+      // Center the solar core symmetrically behind Austin's Hero silhouette so planets frame cleanly on both desktop & mobile
       const heroLookX = 0;
       const baseRadius =
-        ((isDesktop ? 17.6 : 20.5) * (1 - pulse * 0.04)) /
+        ((isPortrait ? 21.4 : isDesktop ? 17.6 : 19.6) * (1 - pulse * 0.04)) /
         Math.max(0.75, Math.min(1.4, orbit.zoom));
       const yaw = orbit.yaw + ptr.x * 0.16;
-      const pitch = 0.34 + orbit.pitch - ptr.y * 0.08 - scrollVel * 0.025;
+      const pitch = (isPortrait ? 0.38 : 0.34) + orbit.pitch - ptr.y * 0.08 - scrollVel * 0.025;
 
       const camX = heroLookX + Math.sin(yaw) * baseRadius;
-      const camY = Math.sin(pitch) * baseRadius * 0.72 + 1.1;
+      const camY = Math.sin(pitch) * baseRadius * 0.72 + (isPortrait ? 1.65 : 1.1);
       const camZ = Math.cos(yaw) * Math.cos(pitch) * baseRadius - scrollVel * 0.52;
 
       targetCamPosRef.current.set(camX, camY, camZ);
-      targetLookAtRef.current.set(heroLookX, isDesktop ? -0.35 : -0.1, 0);
+      targetLookAtRef.current.set(heroLookX, isPortrait ? 0.45 : isDesktop ? -0.35 : -0.1, 0);
     } else {
       const focusSection =
         activeSection !== 'hero'
@@ -146,10 +150,10 @@ export function CosmicCameraRig({
         : Math.max(4.4, planet.radius * 7.0);
       const scrollDolly = 1 - Math.sign(scrollVel) * Math.min(0.08, Math.abs(scrollVel) * 0.032);
       const camDist =
-        Math.min(maxSunClearDist, isDesktop ? preferredDist : preferredDist * 1.08) *
+        Math.min(maxSunClearDist, isDesktop ? preferredDist : preferredDist * (isPortrait ? 1.12 : 1.08)) *
         (1 - pulse * 0.085) *
         scrollDolly;
-      const sideBias = isDesktop ? 1.65 : 0.95;
+      const sideBias = isDesktop ? 1.65 : isPortrait ? 0.12 : 0.95;
 
       // Nearly sunward + slight tangent keeps the central Sun behind the camera shoulder
       // Plus subtle directional scroll chase response down & up
@@ -157,10 +161,10 @@ export function CosmicCameraRig({
       const offsetVecZ = tz * (0.28 + scrollVel * 0.06) - rz * 0.96;
 
       const camX = px + offsetVecX * camDist + ptr.x * 0.35;
-      const camY = py + (isDesktop ? 1.05 : 1.35) - ptr.y * 0.22 - scrollVel * 0.14;
+      const camY = py + (isDesktop ? 1.05 : isPortrait ? 1.25 : 1.35) - ptr.y * 0.22 - scrollVel * 0.14;
       const camZ = pz + offsetVecZ * camDist;
 
-      // Project planet toward the right flank of viewport so left headings and center cards stay clear
+      // Project planet toward right flank on wide desktop, and centered-high in mobile portrait
       const dirX = px - camX;
       const dirZ = pz - camZ;
       const dirLen = Math.hypot(dirX, dirZ) || 1;
@@ -170,7 +174,7 @@ export function CosmicCameraRig({
       targetCamPosRef.current.set(camX, camY, camZ);
       targetLookAtRef.current.set(
         px + screenLeftX * sideBias,
-        py - (isDesktop ? 0.12 : 0.55),
+        py - (isDesktop ? 0.12 : isPortrait ? 0.18 : 0.55),
         pz + screenLeftZ * sideBias,
       );
     }

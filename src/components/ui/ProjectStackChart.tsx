@@ -24,8 +24,8 @@ export interface ProjectStackChartProps {
   allProjects?: readonly ProjectItem[];
 }
 
-const BACKEND_PATTERN = /node|python|go|spring|java|fastapi|socket/i;
-const INFRA_PATTERN = /mongo|mysql|docker|github|sqlite|leaflet/i;
+const BACKEND_PATTERN = /node|python|go|spring|java|fastapi|socket|langgraph|qiskit|scikit|claude/i;
+const INFRA_PATTERN = /mongo|mysql|postgres|redis|docker|github|sqlite|leaflet/i;
 
 function countLayers(stack: readonly string[]) {
   let ui = 0;

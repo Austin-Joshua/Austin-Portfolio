@@ -11,7 +11,7 @@ import { useOptionalUniverseNavigation } from '@/context/UniverseNavigationConte
 import { projectsData } from '@/data/projects';
 import { skillsData } from '@/data/skills';
 import { FILTER_LAYOUT_TRANSITION, REDUCED_TRANSITION } from '@/motion/variants';
-import { getSectionRoute } from '@/routes/routes';
+import { buildProjectUrl, getSectionRoute } from '@/routes/routes';
 import type { ProjectItem, SkillCategory, SkillItem } from '@/types/portfolio';
 import { hasNonEmptyText } from '@/utils/dataGuards';
 import { navigateToSection } from '@/utils/scrollNavigation';
@@ -222,6 +222,18 @@ export function SkillsSection({
           projects={projects}
           selectedSkillId={selectedSkillId}
           hoveredSkillId={hoveredSkillId}
+          onOpenProjectSlug={(slug) => {
+            playClick();
+            universeNav?.pulsePlanet('projects', 1.1, slug);
+            if (typeof window !== 'undefined') {
+              window.history.pushState(
+                { sectionId: 'projects', projectSlug: slug },
+                '',
+                buildProjectUrl(slug),
+              );
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            }
+          }}
           onSelectSkillId={(nextId) => {
             setSelectedSkillId(nextId);
             if (!nextId) {

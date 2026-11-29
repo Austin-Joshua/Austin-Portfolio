@@ -120,6 +120,11 @@ describe('Master Upgrade Interactive Features', () => {
     );
 
     expect(screen.getByTestId('skills-constellation')).toHaveTextContent('TypeScript bonds');
+    expect(screen.getByTestId('skills-constellation')).toHaveTextContent('25 Nodes · 4 Layers');
+    await user.click(screen.getByRole('button', { name: 'CNN Feature Map' }));
+    expect(screen.getByTestId('skills-constellation')).toHaveTextContent('CONV2D FEATURE MAPS');
+    await user.click(screen.getByRole('button', { name: 'Human Cortex' }));
+    expect(screen.getByTestId('skills-constellation')).toHaveTextContent('SYNAPTIC ASSOCIATION');
     expect(screen.getByTestId('project-architecture-diagram')).toHaveTextContent(
       'Verified System Topology',
     );

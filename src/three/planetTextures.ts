@@ -136,6 +136,8 @@ function configureTexture(canvas: HTMLCanvasElement, wrap = true): CanvasTexture
     tex.wrapT = RepeatWrapping;
   }
   tex.minFilter = LinearFilter;
+  tex.magFilter = LinearFilter;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   return tex;
 }
@@ -145,8 +147,8 @@ function configureTexture(canvas: HTMLCanvasElement, wrap = true): CanvasTexture
  * with convection cells, magnetic sunspot clusters, and coronal filaments.
  */
 export function createSolarTexture(): CanvasTexture {
-  const width = 320;
-  const height = 160;
+  const width = 448;
+  const height = 224;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -199,8 +201,8 @@ export function createSolarTexture(): CanvasTexture {
  * and optional drifting cloud-shell CanvasTextures for each planet archetype.
  */
 export function createPlanetTextures(planet: PlanetDefinition): PlanetTexturePair {
-  const width = 320;
-  const height = 160;
+  const width = 384;
+  const height = 192;
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = width;
   albedoCanvas.height = height;
@@ -481,4 +483,74 @@ export function createPlanetaryRingTexture(
 
   ctx.putImageData(img, 0, 0);
   return configureTexture(canvas, false);
+}
+
+/**
+ * Generates a cratered silicate lunar regolith albedo + bump map texture pair
+ * so orbiting natural satellites render with genuine relief in all viewports.
+ */
+export function createMoonTextures(seedOffset = 19): {
+  map: CanvasTexture;
+  bumpMap: CanvasTexture;
+} {
+  const width = 160;
+  const height = 80;
+  const albedoCanvas = document.createElement('canvas');
+  albedoCanvas.width = width;
+  albedoCanvas.height = height;
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = width;
+  bumpCanvas.height = height;
+
+  const aCtx = albedoCanvas.getContext('2d');
+  const bCtx = bumpCanvas.getContext('2d');
+  if (!aCtx || !bCtx) {
+    return {
+      map: new CanvasTexture(albedoCanvas),
+      bumpMap: new CanvasTexture(bumpCanvas),
+    };
+  }
+
+  const albedoImg = aCtx.createImageData(width, height);
+  const bumpImg = bCtx.createImageData(width, height);
+  const aData = albedoImg.data;
+  const bData = bumpImg.data;
+
+  for (let y = 0; y < height; y += 1) {
+    const phi = ((y + 0.5) / height) * Math.PI;
+    const sinPhi = Math.sin(phi);
+    const ny = Math.cos(phi);
+    for (let x = 0; x < width; x += 1) {
+      const theta = ((x + 0.5) / width) * Math.PI * 2;
+      const nx = sinPhi * Math.cos(theta);
+      const nz = sinPhi * Math.sin(theta);
+
+      const mare = fbmSphere(nx, ny, nz, 2.9, 503 + seedOffset, 3);
+      const craters = Math.pow(1 - fbmSphere(nx, ny, nz, 9.2, 709 + seedOffset, 3), 2.3);
+      const dust = fbmSphere(nx, ny, nz, 14.0, 911 + seedOffset, 2);
+
+      const shade = clamp01(0.46 + mare * 0.34 - craters * 0.38 + dust * 0.14);
+      const r = clampByte(132 + shade * 92);
+      const g = clampByte(138 + shade * 92);
+      const b = clampByte(150 + shade * 94);
+      const elev = clampByte(clamp01(0.54 + mare * 0.24 - craters * 0.52) * 255);
+
+      const idx = (y * width + x) * 4;
+      aData[idx] = r;
+      aData[idx + 1] = g;
+      aData[idx + 2] = b;
+      aData[idx + 3] = 255;
+      bData[idx] = elev;
+      bData[idx + 1] = elev;
+      bData[idx + 2] = elev;
+      bData[idx + 3] = 255;
+    }
+  }
+
+  aCtx.putImageData(albedoImg, 0, 0);
+  bCtx.putImageData(bumpImg, 0, 0);
+  return {
+    map: configureTexture(albedoCanvas),
+    bumpMap: configureTexture(bumpCanvas),
+  };
 }

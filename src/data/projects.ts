@@ -104,4 +104,109 @@ export const projectsData: readonly ProjectItem[] = [
       live: null,
     },
   },
+  {
+    slug: 'cortex-mail',
+    indexCode: 'P-06',
+    title: 'Cortex Mail',
+    category: 'ai-ml',
+    categoryLabel: 'AI & ML',
+    summary:
+      'AI-assisted Gmail attention layer computing live Cortex Scores for inbox load, sender analytics, automated triage, and Nexora Brain Q&A.',
+    role: 'Creator & Full-Stack Engineer',
+    stack: ['React', 'TypeScript', 'Spring Boot', 'Java', 'PostgreSQL', 'Claude AI'],
+    skillIds: ['react', 'typescript', 'springboot', 'java', 'postgresql'],
+    problem:
+      'High-volume academic and engineering inboxes bury urgent action items beneath newsletters, automated alerts, and fragmented threads.',
+    approach:
+      'Built a React 19 PWA frontend coupled with a Spring Boot 3 / Java 17 REST backend, Supabase PostgreSQL + Flyway migrations, and AI classification workflows.',
+    outcomes: ['Production PWA + Spring Boot deployment'],
+    links: {
+      github: 'https://github.com/Austin-Joshua/Cortex-Mail',
+      live: 'https://nexora-ten-olive.vercel.app/',
+    },
+  },
+  {
+    slug: 'learnflow',
+    indexCode: 'P-07',
+    title: 'LearnFlow LMS',
+    category: 'software-engineering',
+    categoryLabel: 'Software Engineering',
+    summary:
+      'Server-authoritative learning management and assessment platform with ACID progression, Lua/Redis rate limiting, HMAC-SHA256 diplomas, and AI tutoring.',
+    role: 'System Architect & Developer',
+    stack: ['React', 'TypeScript', 'FastAPI', 'Python', 'PostgreSQL', 'Redis', 'Docker'],
+    skillIds: ['react', 'typescript', 'fastapi', 'python', 'postgresql', 'redis', 'docker'],
+    problem:
+      'Academic assessment platforms require tamper-resistant server grading, verifiable credentials, and rate-limited API concurrency under peak exam loads.',
+    approach:
+      'Engineered a FastAPI + PostgreSQL 15 backend with Redis 7 Lua token buckets, Docker Compose orchestration, 138 passing Vitest specs, and React 19 UI.',
+    outcomes: ['138 automated frontend specs passing · HMAC-SHA256 diploma signing'],
+    links: {
+      github: 'https://github.com/Austin-Joshua/Learn-Flow',
+      live: 'https://learn-flow-steel.vercel.app',
+    },
+  },
+  {
+    slug: 'aivoa-ai-rca',
+    indexCode: 'P-08',
+    title: 'AIVOA.AI RCA',
+    category: 'ai-ml',
+    categoryLabel: 'AI & ML',
+    summary:
+      'Investigator-controlled Root Cause Analysis and CAPA intelligence prototype for pharmaceutical API manufacturing aligned with ICH Q9/Q10 traceability.',
+    role: 'AI Systems Architect',
+    stack: ['React', 'TypeScript', 'Python', 'FastAPI', 'LangGraph', 'PostgreSQL'],
+    skillIds: ['react', 'typescript', 'python', 'fastapi', 'langgraph', 'postgresql'],
+    problem:
+      'Pharmaceutical QA investigators spend days synthesizing deviation histories and CAPA proposals across siloed electronic logs without immutable audit trails.',
+    approach:
+      'Orchestrated a 13-node LangGraph investigation StateGraph over FastAPI, AsyncIO PostgreSQL 16 + Alembic, and fail-fast RBAC with immutable checksum audit trails.',
+    outcomes: ['13-node LangGraph workflow · PBKDF2-HMAC-SHA256 audit architecture'],
+    links: {
+      github: 'https://github.com/Austin-Joshua/AIVOA-AI-RCA',
+      live: null,
+    },
+  },
+  {
+    slug: 'farmsync',
+    indexCode: 'P-09',
+    title: 'FarmSync',
+    category: 'ai-ml',
+    categoryLabel: 'AI & ML',
+    summary:
+      'Precision agriculture intelligence suite combining 131 REST endpoints, 99.55% Random Forest crop prediction, Qiskit VQC experiments, and 6 regional languages.',
+    role: 'Full-Stack & ML Developer',
+    stack: ['React', 'TypeScript', 'Spring Boot', 'Java', 'FastAPI', 'Python', 'scikit-learn', 'Qiskit', 'PostgreSQL', 'Redis'],
+    skillIds: ['react', 'typescript', 'springboot', 'java', 'fastapi', 'python', 'sklearn', 'qiskit', 'postgresql', 'redis', 'github-actions'],
+    problem:
+      'Smallholder growers need localized, multilingual crop, yield, and disease intelligence without switching across disconnected advisory tools.',
+    approach:
+      'Unified a React + Leaflet/Recharts web client with a Spring Boot 3.2 core API, FastAPI ML microservice (scikit-learn + Qiskit AerSimulator), Redis cache, and CI/CD.',
+    outcomes: ['131 REST APIs · 99.55% ML crop recommendation accuracy · 6 languages'],
+    links: {
+      github: 'https://github.com/Austin-Joshua/FarmSync',
+      live: 'https://farm-sync-sepia.vercel.app/',
+    },
+  },
+  {
+    slug: 'infinitus-portal',
+    indexCode: 'P-10',
+    title: 'INFINITUS Web Portal',
+    category: 'interactive-3d',
+    categoryLabel: 'Interactive 3D',
+    summary:
+      'Official web portal of the Mathematics Club at Rajalakshmi Institute of Technology featuring procedural Bernoulli lemniscate choreography and CI automation.',
+    role: 'Club President & Lead Developer',
+    stack: ['Next.js', 'React', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'GitHub Actions'],
+    skillIds: ['nextjs', 'react', 'typescript', 'javascript', 'tailwind', 'git', 'github-actions'],
+    problem:
+      'The university Mathematics Club needed an expressive, high-contrast digital flagship showcasing events, leadership, and mathematical motion without server lock-in.',
+    approach:
+      'Designed an ink-and-paper Next.js 15 / React 19 portal with custom curtain reveal, plotted Bernoulli lemniscate canvas choreography, and GitHub Actions CI.',
+    outcomes: ['Official production portal for Infinitus @ RIT Chennai'],
+    links: {
+      github: 'https://github.com/Austin-Joshua/infinitus',
+      live: 'https://infinitus-seven.vercel.app',
+    },
+  },
 ];

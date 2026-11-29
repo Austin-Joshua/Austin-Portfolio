@@ -385,7 +385,7 @@ test.describe('AJ Cosmic Universe — Production E2E Verification', () => {
       window.localStorage.setItem('aj-cosmic-intro-seen', '1');
     });
     await page.goto('/', { waitUntil: 'networkidle' });
-    await expect(page).toHaveTitle('Austin Joshua — AJ Cosmic Universe');
+    await expect(page).toHaveTitle('Austin Joshua Portfolio');
 
     const desc = await page.locator('meta[name="description"]').getAttribute('content');
     expect(desc).toBeTruthy();

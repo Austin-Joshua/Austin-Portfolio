@@ -32,7 +32,7 @@ describe('Phase 8 — Cosmic Contrast, Accessibility, Responsiveness & SEO Harde
   it('includes Cosmic Universe SEO metadata & favicons in index.html and valid robots.txt', () => {
     const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
     expect(html).toContain('<html lang="en" data-theme="dark">');
-    expect(html).toContain('<title>Austin Joshua — AJ Cosmic Universe</title>');
+    expect(html).toContain('<title>Austin Joshua Portfolio</title>');
     expect(html).toContain('href="/favicon.png"');
     expect(html).toMatch(/<meta\s+[^>]*name="description"[^>]*content="[^"]{30,}"/i);
 

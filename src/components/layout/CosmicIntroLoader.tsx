@@ -148,12 +148,6 @@ export function CosmicIntroLoader({ onComplete }: CosmicIntroLoaderProps) {
             />
           </div>
         </div>
-        <p
-          aria-hidden="true"
-          className="mt-5 font-sans text-[10px] tracking-[0.26em] uppercase text-[#c2ccd9]/70"
-        >
-          {isSplitting ? 'ENTERING COSMIC UNIVERSE' : 'AUSTIN JOSHUA · 07 ORBITS'}
-        </p>
       </m.div>
     </div>
   );

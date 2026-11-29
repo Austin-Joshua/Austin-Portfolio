@@ -16,6 +16,7 @@ import type { QualityTierConfig } from '@/three/useQualityTier';
 
 export interface SolarSystemSceneProps {
   qualityTier: QualityTierConfig;
+  viewportAspect?: number;
   prefersReducedMotion: boolean;
   activeSection: SectionId;
   navigationMode: UniverseNavigationMode;
@@ -34,6 +35,7 @@ export interface SolarSystemSceneProps {
 
 export function SolarSystemScene({
   qualityTier,
+  viewportAspect = 1.6,
   prefersReducedMotion,
   activeSection,
   navigationMode,
@@ -84,7 +86,7 @@ export function SolarSystemScene({
   };
 
   const orbitScale =
-    qualityTier.tier === 'mobile-conserving' ? 0.84 : 1.0;
+    viewportAspect < 0.85 || qualityTier.tier === 'mobile-conserving' ? 0.92 : 1.0;
 
   return (
     <>
@@ -136,6 +138,7 @@ export function SolarSystemScene({
         hoveredPlanet={hoveredPlanet}
         hoveredBodyRef={hoveredBodyRef}
         orbitScale={orbitScale}
+        viewportAspect={viewportAspect}
         prefersReducedMotion={prefersReducedMotion}
         qualityTier={qualityTier}
         pointerRef={pointerRef}

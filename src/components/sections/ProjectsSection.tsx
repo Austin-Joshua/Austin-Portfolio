@@ -38,6 +38,11 @@ const ACCENT_BY_SLUG: Record<string, string> = {
   'resq-meal': '#FACC15',
   'rit-digital-twin': '#38BDF8',
   neuroram: '#F472B6',
+  'cortex-mail': '#818CF8',
+  learnflow: '#38BDF8',
+  'aivoa-ai-rca': '#C084FC',
+  farmsync: '#2DD4BF',
+  'infinitus-portal': '#FACC15',
 };
 
 function getProjectAccent(slug: string): string {

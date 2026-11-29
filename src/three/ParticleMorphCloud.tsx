@@ -6,7 +6,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  PointsMaterial,
+  ShaderMaterial,
   type Points,
 } from 'three';
 import type { SectionId } from '@/data/sections';
@@ -86,6 +86,30 @@ function computeFormationOffset(
   }
 }
 
+const MORPH_PARTICLE_VERTEX = /* glsl */ `
+  uniform float uPixelRatio;
+  uniform float uSize;
+  void main() {
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    float distScale = 22.0 / max(1.6, -mvPosition.z);
+    gl_PointSize = clamp(uSize * uPixelRatio * distScale, 1.5, 9.5);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const MORPH_PARTICLE_FRAGMENT = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  void main() {
+    vec2 uv = gl_PointCoord - vec2(0.5);
+    float d = length(uv);
+    if (d > 0.5) discard;
+    float core = smoothstep(0.5, 0.04, d);
+    float alpha = pow(core, 2.2) * uOpacity;
+    gl_FragColor = vec4(uColor, alpha);
+  }
+`;
+
 /**
  * Controlled GPU-light particle system performing ballistic disintegration on
  * section transitions followed by smooth orbital reconstruction around the active world.
@@ -98,7 +122,7 @@ export function ParticleMorphCloud({
   elapsedTimeRef,
 }: ParticleMorphCloudProps) {
   const pointsRef = useRef<Points>(null);
-  const count = qualityTier.tier === 'mobile-conserving' ? 140 : 260;
+  const count = qualityTier.tier === 'mobile-conserving' ? 160 : 260;
   const prevSectionRef = useRef<SectionId>(activeSection);
   const burstRef = useRef<number>(0);
 
@@ -120,16 +144,20 @@ export function ParticleMorphCloud({
 
   const material = useMemo(
     () =>
-      new PointsMaterial({
-        size: qualityTier.tier === 'mobile-conserving' ? 0.065 : 0.055,
-        color: new Color('#FFB347'),
+      new ShaderMaterial({
+        vertexShader: MORPH_PARTICLE_VERTEX,
+        fragmentShader: MORPH_PARTICLE_FRAGMENT,
         transparent: true,
-        opacity: 0.68,
         depthWrite: false,
         blending: AdditiveBlending,
-        sizeAttenuation: true,
+        uniforms: {
+          uPixelRatio: { value: qualityTier.dpr[1] },
+          uSize: { value: qualityTier.tier === 'mobile-conserving' ? 1.8 : 1.65 },
+          uColor: { value: new Color('#FFB347') },
+          uOpacity: { value: 0.42 },
+        },
       }),
-    [qualityTier.tier],
+    [qualityTier.dpr, qualityTier.tier],
   );
 
   useEffect(() => {
@@ -180,8 +208,10 @@ export function ParticleMorphCloud({
       activeSection === 'hero'
         ? '#FFB347'
         : SOLAR_SYSTEM_PLANETS.find((p) => p.sectionId === activeSection)?.color ?? '#DCE4F0';
-    const mat = pointsRef.current?.material as PointsMaterial | undefined;
-    mat?.color.set(targetHex);
+    const mat = pointsRef.current?.material as ShaderMaterial | undefined;
+    if (mat?.uniforms?.uColor) {
+      (mat.uniforms.uColor.value as Color).set(targetHex);
+    }
   }, [activeSection, count, prefersReducedMotion]);
 
   useFrame((_, delta) => {
@@ -222,9 +252,9 @@ export function ParticleMorphCloud({
     posAttr.needsUpdate = true;
 
     const burstAge = burstRef.current > 0 ? performance.now() - burstRef.current : 9999;
-    const mat = pts.material as PointsMaterial | undefined;
-    if (mat) {
-      mat.opacity = burstAge < 650 ? 0.85 : 0.62;
+    const mat = pts.material as ShaderMaterial | undefined;
+    if (mat?.uniforms?.uOpacity) {
+      mat.uniforms.uOpacity.value = burstAge < 650 ? 0.68 : 0.4;
     }
   });
 

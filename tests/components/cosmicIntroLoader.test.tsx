@@ -52,6 +52,7 @@ describe('CosmicIntroLoader — Infinitus-style spinning medallion + horizontal 
       '/assets/brand/aj-emblem.png',
     );
     expect(screen.getByTestId('intro-cosmic-aura')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByText(/07 ORBITS|ENTERING COSMIC/i)).not.toBeInTheDocument();
     expect(screen.getByTestId('intro-curtain-left')).toBeInTheDocument();
     expect(screen.getByTestId('intro-curtain-right')).toBeInTheDocument();
 

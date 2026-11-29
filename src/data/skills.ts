@@ -4,13 +4,14 @@ export const skillsData: readonly SkillCategory[] = [
   {
     id: 'languages-databases',
     label: 'Languages & Databases',
-    description: 'Core languages and databases verified across coursework, résumé, and shipped repositories.',
+    description: 'Core languages and databases verified across coursework, résumé, and 26 public GitHub repositories.',
     items: [
       { id: 'python', name: 'Python' },
       { id: 'typescript', name: 'TypeScript' },
       { id: 'javascript', name: 'JavaScript' },
       { id: 'java', name: 'Java' },
       { id: 'go', name: 'Go' },
+      { id: 'postgresql', name: 'PostgreSQL' },
       { id: 'mysql', name: 'MySQL' },
       { id: 'mongodb', name: 'MongoDB' },
     ],
@@ -32,20 +33,23 @@ export const skillsData: readonly SkillCategory[] = [
   {
     id: 'ai-data',
     label: 'AI & Data Libraries',
-    description: 'Python data analysis and classical machine learning libraries backed by project code.',
+    description: 'Python machine learning, agentic orchestration, and quantum simulation stacks backed by repository code.',
     items: [
       { id: 'sklearn', name: 'scikit-learn' },
       { id: 'pandas', name: 'Pandas' },
       { id: 'numpy', name: 'NumPy' },
+      { id: 'langgraph', name: 'LangGraph' },
+      { id: 'qiskit', name: 'Qiskit' },
     ],
   },
   {
     id: 'tools-infra',
     label: 'Tools & Infrastructure',
-    description: 'Version control, containerization, and CI/CD automation tools.',
+    description: 'Version control, caching, containerization, and CI/CD automation tools.',
     items: [
       { id: 'git', name: 'Git' },
       { id: 'docker', name: 'Docker' },
+      { id: 'redis', name: 'Redis' },
       { id: 'github-actions', name: 'GitHub Actions' },
       { id: 'socketio', name: 'Socket.IO' },
     ],

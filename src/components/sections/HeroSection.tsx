@@ -77,7 +77,7 @@ export function HeroSection({ profile = profileData }: HeroSectionProps) {
       {/* Atmospheric solar corona radial aura */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
+        className="pointer-events-none absolute inset-0 z-0 opacity-65 lg:opacity-95"
         style={{
           background: 'var(--grad-hero-radial)',
         }}

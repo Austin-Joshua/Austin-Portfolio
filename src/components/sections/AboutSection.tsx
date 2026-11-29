@@ -19,9 +19,9 @@ export interface AboutSectionProps {
 }
 
 const VERIFIED_FOCUS_AREAS = [
-  { label: 'Full-Stack Web', detail: 'React · Next.js · TypeScript · Node.js' },
-  { label: 'Backend & APIs', detail: 'Python · Go (Gin) · Spring Boot' },
-  { label: 'Applied AI / ML', detail: 'scikit-learn · Predictive Modeling' },
+  { label: 'Full-Stack & 3D Web', detail: 'React · Next.js · TypeScript · Three.js' },
+  { label: 'Backend & Distributed APIs', detail: 'FastAPI · Spring Boot · Go (Gin) · PostgreSQL' },
+  { label: 'Applied AI & ML Systems', detail: 'scikit-learn · LangGraph · Qiskit · 26+ Repos' },
 ] as const;
 
 export function AboutSection({ profile = profileData }: AboutSectionProps) {

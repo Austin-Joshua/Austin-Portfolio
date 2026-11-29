@@ -2,12 +2,12 @@ import type { ProfileData } from '@/types/portfolio';
 
 export const profileData: ProfileData = {
   name: 'Austin Joshua',
-  roleLabel: 'Computer Science Engineering Student · Software & AI Developer',
+  roleLabel: 'B.E. CSE Student · Full-Stack & Applied AI Engineer',
   heroTagline:
-    'Building full-stack web applications and AI-driven systems with Python, TypeScript, React, and modern cloud tooling.',
+    'Building full-stack platforms, multi-agent AI pipelines, and interactive 3D engineering systems across 26+ public GitHub repositories.',
   aboutParagraphs: [
-    'I am a third-year B.E. Computer Science and Engineering student at Rajalakshmi Institute of Technology (2024–2028) in Chennai, focused on full-stack software development, Python backend systems, and applied machine learning.',
-    'Across hackathon-awarded team projects including AgriFlux, CIVIQ, and ResQ Meal, I have engineered production-oriented web platforms with React, Next.js, TypeScript, Node.js, Go, Spring Boot, and scikit-learn—alongside leading the Infinitus Mathematics Club at RIT.',
+    'I am a B.E. Computer Science and Engineering undergraduate at Rajalakshmi Institute of Technology (2024–2028) in Chennai, focused on production-oriented full-stack architectures, backend systems, and applied machine learning.',
+    'Across 26+ public GitHub repositories and national/international hackathon wins—including AgriFlux, CIVIQ, ResQ Meal, FarmSync (131 REST APIs, 99.55% Random Forest crop accuracy), LearnFlow LMS, and AIVOA.AI RCA—I engineer scalable platforms with React, Next.js, TypeScript, Python, Java/Spring Boot, Go, FastAPI, PostgreSQL, and LangGraph, while leading INFINITUS (RIT Mathematics Club) as President and coordinating TECHritz.',
   ],
   aboutPendingNotice:
     'Verified personal narrative and academic profile details will be published here prior to release.',

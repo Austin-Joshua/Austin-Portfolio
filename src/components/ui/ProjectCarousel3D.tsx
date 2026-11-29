@@ -140,7 +140,7 @@ export function ProjectCarousel3D({ items }: ProjectCarousel3DProps) {
             </BlurredIconSwap>
           </button>
 
-          <div className="flex items-center gap-0.5" role="tablist" aria-label="Select project card">
+          <div className="flex flex-wrap items-center justify-center gap-0.5 max-w-full" role="tablist" aria-label="Select project card">
             {items.map((item, idx) => {
               const isSelected = idx === resolvedIdx;
               return (

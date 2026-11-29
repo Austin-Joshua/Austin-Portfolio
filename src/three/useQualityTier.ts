@@ -75,10 +75,10 @@ export function resolveQualityTier({
     return {
       tier: 'mobile-conserving',
       dpr: [1, 1.5],
-      particleCount: 700,
-      ringSegments: 56,
+      particleCount: 1100,
+      ringSegments: 96,
       enablePointerParallax: false,
-      driftSpeed: 0.018,
+      driftSpeed: 0.022,
       frameloop: 'always',
       focalOffset,
     };
@@ -87,11 +87,11 @@ export function resolveQualityTier({
   if (viewportWidth < 1024) {
     return {
       tier: 'tablet-balanced',
-      dpr: [1, 1.5],
-      particleCount: 1200,
-      ringSegments: 80,
+      dpr: [1, 1.85],
+      particleCount: 1500,
+      ringSegments: 108,
       enablePointerParallax: false,
-      driftSpeed: 0.024,
+      driftSpeed: 0.026,
       frameloop: 'always',
       focalOffset,
     };

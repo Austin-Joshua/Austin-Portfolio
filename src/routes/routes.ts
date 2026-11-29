@@ -18,7 +18,7 @@ export const SECTION_ROUTES: Record<SectionId, string> = {
 };
 
 export const SECTION_ROUTE_TITLES: Record<SectionId, string> = {
-  hero: 'Austin Joshua — AJ Cosmic Universe',
+  hero: 'Austin Joshua Portfolio',
   about: 'About — Austin Joshua',
   skills: 'Skills — Austin Joshua',
   projects: 'Projects — Austin Joshua',

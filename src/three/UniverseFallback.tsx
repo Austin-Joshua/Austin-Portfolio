@@ -29,22 +29,22 @@ export function UniverseFallback({ className = '' }: UniverseFallbackProps) {
         }}
       />
 
-      {/* Orbital schematic SVG representing the Sun & six section planets */}
+      {/* Orbital schematic SVG centered across portrait mobile and widescreen desktop */}
       <svg
-        viewBox="0 0 1200 800"
+        viewBox="0 0 1200 900"
         preserveAspectRatio="xMidYMid slice"
-        className="h-full w-full opacity-75"
+        className="h-full w-full opacity-80"
         fill="none"
       >
-        <g transform="translate(810 385)">
-          <circle cx="0" cy="0" r="36" fill="rgba(255, 179, 71, 0.22)" />
-          <circle cx="0" cy="0" r="18" fill="#FFB347" fillOpacity="0.72" />
-          <line x1="-540" y1="0" x2="540" y2="0" stroke="rgba(220,228,240,0.08)" strokeWidth="1" />
-          <line x1="0" y1="-360" x2="0" y2="360" stroke="rgba(220,228,240,0.08)" strokeWidth="1" />
+        <g transform="translate(600 430)">
+          <circle cx="0" cy="0" r="46" fill="rgba(255, 179, 71, 0.2)" />
+          <circle cx="0" cy="0" r="22" fill="#FFB347" fillOpacity="0.78" />
+          <line x1="-580" y1="0" x2="580" y2="0" stroke="rgba(220,228,240,0.08)" strokeWidth="1" />
+          <line x1="0" y1="-400" x2="0" y2="400" stroke="rgba(220,228,240,0.08)" strokeWidth="1" />
 
           {SOLAR_SYSTEM_PLANETS.map((planet, idx) => {
-            const rx = 105 + idx * 68;
-            const ry = rx * 0.48;
+            const rx = 98 + idx * 62;
+            const ry = rx * 0.46;
             const angle = planet.initialAngle;
             const px = Math.cos(angle) * rx;
             const py = Math.sin(angle) * ry;
@@ -61,7 +61,7 @@ export function UniverseFallback({ className = '' }: UniverseFallbackProps) {
                   strokeWidth="1"
                   strokeDasharray="3 7"
                 />
-                <circle cx={px} cy={py} r={5 + idx * 0.9} fill={planet.color} fillOpacity="0.78" />
+                <circle cx={px} cy={py} r={5 + idx * 0.9} fill={planet.color} fillOpacity="0.82" />
               </g>
             );
           })}

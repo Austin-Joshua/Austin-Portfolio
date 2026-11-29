@@ -242,6 +242,17 @@ export function UniverseCanvas({
       ? 'always'
       : 'demand';
 
+  const viewportAspect = size.width / Math.max(size.height, 1);
+  const cameraFov = viewportAspect < 0.85 ? 52 : 46;
+
+  useEffect(() => {
+    const cam = rootStateRef.current?.camera as { fov?: number; updateProjectionMatrix?: () => void } | undefined;
+    if (cam && typeof cam.fov === 'number' && typeof cam.updateProjectionMatrix === 'function') {
+      cam.fov = cameraFov;
+      cam.updateProjectionMatrix();
+    }
+  }, [cameraFov]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || size.width <= 0 || size.height <= 0 || contextLost) {
@@ -259,12 +270,12 @@ export function UniverseCanvas({
     void root
       .configure({
         gl: {
-          antialias: qualityTier.tier !== 'mobile-conserving',
+          antialias: true,
           alpha: false,
           powerPreference: 'high-performance',
         },
         events: r3fEvents,
-        camera: { position: [-2.0, 4.6, 15.6], fov: 46, near: 0.1, far: 120 },
+        camera: { position: [-2.0, 4.6, 15.6], fov: cameraFov, near: 0.1, far: 120 },
         dpr: [qualityTier.dpr[0], qualityTier.dpr[1]],
         frameloop: effectiveFrameloop,
         size: {
@@ -313,7 +324,7 @@ export function UniverseCanvas({
     return () => {
       cancelled = true;
     };
-  }, [size.width, size.height, qualityTier, effectiveFrameloop, contextLost]);
+  }, [size.width, size.height, cameraFov, qualityTier, effectiveFrameloop, contextLost]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -324,6 +335,7 @@ export function UniverseCanvas({
     root.render(
       <SolarSystemScene
         qualityTier={qualityTier}
+        viewportAspect={viewportAspect}
         prefersReducedMotion={prefersReducedMotion}
         activeSection={activeSection}
         navigationMode={navigationMode}
@@ -344,6 +356,7 @@ export function UniverseCanvas({
     isConfigured,
     contextLost,
     qualityTier,
+    viewportAspect,
     prefersReducedMotion,
     activeSection,
     navigationMode,
