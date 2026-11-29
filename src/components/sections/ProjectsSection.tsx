@@ -1,10 +1,12 @@
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, LayoutGrid, Orbit, X } from 'lucide-react';
 import { m } from 'motion/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { SectionShell } from '@/components/layout/SectionShell';
+import { BlurredIconSwap } from '@/components/ui/BlurredIconSwap';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { LiveAnnouncer } from '@/components/ui/LiveAnnouncer';
+import { ProjectCarousel3D } from '@/components/ui/ProjectCarousel3D';
 import { ProjectDetailModal } from '@/components/ui/ProjectDetailModal';
 import { SideReveal } from '@/components/ui/SideReveal';
 import { TagChip } from '@/components/ui/TagChip';
@@ -47,6 +49,7 @@ export function ProjectsSection({
   categories,
 }: ProjectsSectionProps) {
   const [activeCategory, setActiveCategory] = useState<string>(ALL_PROJECT_CATEGORY);
+  const [viewMode, setViewMode] = useState<'orbital' | 'grid'>('orbital');
   const [announcement, setAnnouncement] = useState<string>('');
   const sectionBodyRef = useRef<HTMLDivElement>(null);
   const { prefersReducedMotion } = useOptionalMotionPreference();
@@ -203,17 +206,144 @@ export function ProjectsSection({
               })}
             </div>
 
-            <p className="type-meta text-xs text-[var(--text-muted)] tabular-nums">
-              {filteredProjects.length}{' '}
-              {filteredProjects.length === 1 ? 'project' : 'projects'}
-            </p>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                data-testid="projects-view-toggle"
+                onClick={() => {
+                  playClick();
+                  setViewMode((prev) => (prev === 'orbital' ? 'grid' : 'orbital'));
+                }}
+                aria-label={
+                  viewMode === 'orbital'
+                    ? 'Switch to All-Cards Grid view'
+                    : 'Switch to 3D Orbital Carousel view'
+                }
+                className="hidden md:inline-flex min-h-[34px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 px-3 py-1 font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--planet-projects)] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                <BlurredIconSwap iconKey={viewMode}>
+                  {viewMode === 'orbital' ? (
+                    <Orbit className="size-3.5 text-[var(--planet-projects)]" aria-hidden="true" />
+                  ) : (
+                    <LayoutGrid className="size-3.5 text-[var(--planet-projects)]" aria-hidden="true" />
+                  )}
+                </BlurredIconSwap>
+                <span>{viewMode === 'orbital' ? '3D Orbit' : 'Grid'}</span>
+              </button>
+
+              <p className="type-meta text-xs text-[var(--text-muted)] tabular-nums">
+                {filteredProjects.length}{' '}
+                {filteredProjects.length === 1 ? 'project' : 'projects'}
+              </p>
+            </div>
           </div>
         </SideReveal>
 
         <LiveAnnouncer message={announcement} politeness="polite" />
 
         {filteredProjects.length > 0 ? (
-          <div className="pointer-events-none grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          viewMode === 'orbital' ? (
+            <ProjectCarousel3D
+              items={filteredProjects.map((project) => {
+                const accent = getProjectAccent(project.slug);
+                const cleanStack = project.stack.filter((item) => hasNonEmptyText(item));
+                const visibleStack = cleanStack.slice(0, 4);
+                const extraCount = Math.max(0, cleanStack.length - 4);
+                const externalLinks = [
+                  isValidHttpUrl(project.links.github) && project.links.github
+                    ? { label: 'GitHub', href: project.links.github, primary: false }
+                    : null,
+                  isValidHttpUrl(project.links.live) && project.links.live
+                    ? { label: 'Live Demo', href: project.links.live, primary: true }
+                    : null,
+                ].filter((entry): entry is { label: string; href: string; primary: boolean } => entry !== null);
+
+                return {
+                  slug: project.slug,
+                  title: project.title,
+                  renderCard: (isFocused: boolean) => (
+                    <article
+                      className={[
+                        'glass-surface group relative flex w-full flex-col justify-between gap-4 p-5 cursor-pointer transition-[border-color,background-color] duration-150 hover:border-[var(--planet-projects)]/70 hover:bg-[var(--surface-card)]/90',
+                        isFocused ? 'border-[var(--planet-projects)]/55 shadow-[var(--shadow-elevated)]' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      style={{ borderTop: `2px solid ${accent}` }}
+                    >
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="type-meta text-[11px]" style={{ color: accent }}>
+                            {project.categoryLabel}
+                          </span>
+                          {project.outcomes?.[0] && (
+                            <span className="type-meta text-[10.5px] text-[var(--planet-achievements)] truncate max-w-[12rem]">
+                              {project.outcomes[0]}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="type-h3 text-[var(--text-primary)] group-hover:text-[var(--planet-projects)] transition-colors duration-150">
+                          {project.title}
+                        </h3>
+
+                        <p className="type-body text-xs sm:text-[13px] text-[var(--text-secondary)]">
+                          {project.summary}
+                        </p>
+
+                        {visibleStack.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-0.5">
+                            {visibleStack.map((tech) => (
+                              <TagChip key={tech}>{tech}</TagChip>
+                            ))}
+                            {extraCount > 0 && <TagChip>+{extraCount}</TagChip>}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+                        <button
+                          type="button"
+                          className="inline-flex min-h-[38px] md:min-h-[32px] min-w-[44px] items-center justify-center rounded-[var(--radius-nested)] border border-[var(--border-glass)] bg-transparent px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] select-none whitespace-nowrap cursor-pointer transition-[background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-[var(--accent-primary)] group-hover:bg-[var(--surface-card)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px] after:content-[''] after:absolute after:inset-0 after:z-[1]"
+                          onClick={() => {
+                            playProjectWorldSound(project.slug);
+                            universeNav?.pulsePlanet('projects', 1.1, project.title);
+                            openProject(project.slug);
+                          }}
+                          aria-label={`Inspect Details — ${project.title}`}
+                        >
+                          Inspect Details
+                        </button>
+
+                        <div className="relative z-10 flex items-center gap-1.5">
+                          {externalLinks.map((ext) => (
+                            <a
+                              key={ext.label}
+                              href={ext.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => playClick()}
+                              className={[
+                                'inline-flex min-h-[36px] items-center gap-1 px-2 py-1 rounded-[var(--radius-nested)] font-mono text-[11px] sm:text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[2px]',
+                                ext.primary
+                                  ? 'font-semibold hover:brightness-110'
+                                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                              ].join(' ')}
+                              style={ext.primary ? { color: accent } : undefined}
+                            >
+                              <span>{ext.label}</span>
+                              <ArrowUpRight className="size-3" aria-hidden="true" />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    </article>
+                  ),
+                };
+              })}
+            />
+          ) : (
+            <div className="pointer-events-none grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredProjects.map((project, idx) => {
               const accent = getProjectAccent(project.slug);
               const cleanStack = project.stack.filter((item) => hasNonEmptyText(item));
@@ -311,6 +441,7 @@ export function ProjectsSection({
               );
             })}
           </div>
+          )
         ) : (
           <GlassCard
             padding="lg"

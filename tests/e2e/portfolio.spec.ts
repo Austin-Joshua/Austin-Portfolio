@@ -678,10 +678,20 @@ test.describe('AJ Cosmic Universe — Production E2E Verification', () => {
     await civiqCard.scrollIntoViewIfNeeded();
     await civiqCard.click({ position: { x: 40, y: 90 } });
     await expect(page.getByRole('dialog', { name: 'CIVIQ' })).toBeVisible();
+    await expect(page.getByTestId('project-architecture-diagram')).toBeVisible();
     await expect(page).toHaveURL(/\/projects\/civiq$/);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page).toHaveURL(/\/projects$/);
+
+    // Command Palette opens via Ctrl+K, searches, and closes cleanly with Escape
+    await page.keyboard.press('Control+k');
+    const palette = page.getByRole('dialog', { name: 'Cosmic Command Palette' });
+    await expect(palette).toBeVisible();
+    await page.getByRole('textbox', { name: 'Command search' }).fill('AgriFlux');
+    await expect(palette.getByRole('button', { name: /Inspect AgriFlux/i })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(palette).toHaveCount(0);
   });
 
   test('raycasts 3D planets through exposed background and redirects cleanly on click', async ({

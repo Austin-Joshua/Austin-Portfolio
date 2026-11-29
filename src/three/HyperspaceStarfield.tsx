@@ -10,11 +10,16 @@ import {
   type Points,
 } from 'three';
 import type { UniversePointerVector } from '@/context/UniverseNavigationContext';
+import type { SectionId } from '@/data/sections';
 import {
   computeDepthParallax,
   stepHyperspaceFrame,
 } from '@/three/starfieldPhysics';
-import { COSMIC_PALETTE, type PlanetId } from '@/three/universeConfig';
+import {
+  COSMIC_PALETTE,
+  SOLAR_SYSTEM_PLANETS,
+  type PlanetId,
+} from '@/three/universeConfig';
 import type { QualityTierConfig } from '@/three/useQualityTier';
 
 export interface HyperspaceStarfieldProps {
@@ -24,6 +29,8 @@ export interface HyperspaceStarfieldProps {
   scrollVelocityRef: RefObject<number>;
   isGyroActiveRef?: RefObject<boolean>;
   hoveredPlanet: PlanetId | null;
+  activeSection?: SectionId;
+  warpBurstRef?: RefObject<number>;
 }
 
 function createSeededRandom(seed: number): () => number {
@@ -120,6 +127,7 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vColor;
   varying float vWarp;
   uniform float uOpacity;
+  uniform vec3 uSectionTint;
 
   void main() {
     vec2 uv = gl_PointCoord - vec2(0.5);
@@ -128,7 +136,8 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
     float core = smoothstep(0.5, 0.0, d);
     float glow = pow(core, 1.85);
     float alpha = glow * clamp(uOpacity + vWarp * 0.18, 0.2, 1.0);
-    gl_FragColor = vec4(vColor * (1.0 + vWarp * 0.22), alpha);
+    vec3 tinted = mix(vColor, uSectionTint, 0.22);
+    gl_FragColor = vec4(tinted * (1.0 + vWarp * 0.26), alpha);
   }
 `;
 
@@ -139,12 +148,16 @@ export function HyperspaceStarfield({
   scrollVelocityRef,
   isGyroActiveRef,
   hoveredPlanet,
+  activeSection = 'hero',
+  warpBurstRef,
 }: HyperspaceStarfieldProps) {
   const farPointsRef = useRef<Points>(null);
   const nearPointsRef = useRef<Points>(null);
   const dampedWarpRef = useRef<number>(0);
   const dampedPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const hoverPulseRef = useRef<number>(0);
+  const sectionTintRef = useRef<Color>(new Color(COSMIC_PALETTE.sunCore));
+  const targetTintColorRef = useRef<Color>(new Color(COSMIC_PALETTE.sunCore));
 
   const farCount = Math.round(qualityTier.particleCount * 0.65);
   const nearCount = Math.max(180, qualityTier.particleCount - farCount);
@@ -171,6 +184,7 @@ export function HyperspaceStarfield({
           uWarpBoost: { value: 0 },
           uHoverPulse: { value: 0 },
           uOpacity: { value: 0.72 },
+          uSectionTint: { value: new Color(COSMIC_PALETTE.sunCore) },
         },
       }),
     [qualityTier.dpr],
@@ -189,6 +203,7 @@ export function HyperspaceStarfield({
           uWarpBoost: { value: 0 },
           uHoverPulse: { value: 0 },
           uOpacity: { value: 0.92 },
+          uSectionTint: { value: new Color(COSMIC_PALETTE.sunCore) },
         },
       }),
     [qualityTier.dpr],
@@ -204,9 +219,16 @@ export function HyperspaceStarfield({
   }, [farLayer, nearLayer, farMaterial, nearMaterial]);
 
   useFrame((_, delta) => {
+    const burstStamp = warpBurstRef?.current ?? 0;
+    const burstAgeMs = burstStamp > 0 ? performance.now() - burstStamp : Infinity;
+    const warpEnvelope =
+      prefersReducedMotion || burstAgeMs < 0 || burstAgeMs > 680
+        ? 0
+        : Math.sin((burstAgeMs / 680) * Math.PI) * 2.35;
+
     const step = stepHyperspaceFrame({
       currentWarp: dampedWarpRef.current,
-      rawScrollVelocity: scrollVelocityRef.current ?? 0,
+      rawScrollVelocity: (scrollVelocityRef.current ?? 0) + warpEnvelope,
       delta,
       prefersReducedMotion,
       driftSpeed: qualityTier.driftSpeed,
@@ -220,17 +242,28 @@ export function HyperspaceStarfield({
       (targetHover - hoverPulseRef.current) *
       Math.min(1, step.cappedDelta * 5.0 || 0.1);
 
+    // Smooth atmospheric color tint shift aligned with active planet world
+    const targetHex =
+      activeSection === 'hero'
+        ? COSMIC_PALETTE.sunCore
+        : SOLAR_SYSTEM_PLANETS.find((p) => p.sectionId === activeSection)?.color ??
+          COSMIC_PALETTE.starMid;
+    targetTintColorRef.current.set(targetHex);
+    sectionTintRef.current.lerp(targetTintColorRef.current, prefersReducedMotion ? 1 : 0.06);
+
     // Update shader uniforms through mounted Three refs (keeps useMemo values immutable)
-    const absWarp = Math.min(1.6, Math.abs(step.nextWarp));
+    const absWarp = Math.min(1.85, Math.abs(step.nextWarp) + warpEnvelope * 0.45);
     const farMat = farPointsRef.current?.material as ShaderMaterial | undefined;
     const nearMat = nearPointsRef.current?.material as ShaderMaterial | undefined;
     if (farMat?.uniforms) {
       farMat.uniforms.uWarpBoost.value = absWarp * 0.4;
       farMat.uniforms.uHoverPulse.value = hoverPulseRef.current * 0.5;
+      (farMat.uniforms.uSectionTint.value as Color).copy(sectionTintRef.current);
     }
     if (nearMat?.uniforms) {
       nearMat.uniforms.uWarpBoost.value = absWarp;
       nearMat.uniforms.uHoverPulse.value = hoverPulseRef.current;
+      (nearMat.uniforms.uSectionTint.value as Color).copy(sectionTintRef.current);
     }
 
     if (prefersReducedMotion) {

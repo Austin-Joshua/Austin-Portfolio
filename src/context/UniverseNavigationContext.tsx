@@ -52,6 +52,8 @@ export interface UniverseNavigationContextValue {
   isGyroActiveRef: RefObject<boolean>;
   planetPulseRef: RefObject<Record<PlanetId, number>>;
   liveOrbitTimeRef: RefObject<number>;
+  warpBurstRef: RefObject<number>;
+  triggerWarpBurst: () => void;
   planetActivity: PlanetActivity | null;
   pulsePlanet: (planetId: PlanetId, intensity?: number, activityLabel?: string) => void;
 }
@@ -139,6 +141,11 @@ export function UniverseNavigationProvider({
   const scrollProgressRef = useRef<number>(0);
   const isGyroActiveRef = useRef<boolean>(false);
   const liveOrbitTimeRef = useRef<number>(0);
+  const warpBurstRef = useRef<number>(0);
+  const triggerWarpBurst = useCallback(() => {
+    if (prefersReducedMotion || typeof performance === 'undefined') return;
+    warpBurstRef.current = performance.now();
+  }, [prefersReducedMotion]);
   const planetPulseRef = useRef<Record<PlanetId, number>>({
     sun: 0,
     about: 0,
@@ -260,6 +267,9 @@ export function UniverseNavigationProvider({
     (planet: PlanetId) => {
       playPlanetSound(planet);
       planetPulseRef.current[planet] = performance.now() + 90;
+      if (planet === 'projects' || planet === 'achievements' || planet === 'experience') {
+        triggerWarpBurst();
+      }
       const targetSection: SectionId = planet === 'sun' ? 'hero' : planet;
       setSelectedPlanet(planet);
       setHoveredPlanet(null);
@@ -273,7 +283,7 @@ export function UniverseNavigationProvider({
         updateHash: true,
       });
     },
-    [prefersReducedMotion, scheduleOverrideClear],
+    [prefersReducedMotion, scheduleOverrideClear, triggerWarpBurst],
   );
 
   const resetSolarOverview = useCallback(() => {
@@ -313,6 +323,8 @@ export function UniverseNavigationProvider({
       isGyroActiveRef,
       planetPulseRef,
       liveOrbitTimeRef,
+      warpBurstRef,
+      triggerWarpBurst,
       planetActivity,
       pulsePlanet,
     }),
@@ -325,6 +337,7 @@ export function UniverseNavigationProvider({
       resetSolarOverview,
       resolvedNavigationMode,
       resolvedSelectedPlanet,
+      triggerWarpBurst,
     ],
   );
 

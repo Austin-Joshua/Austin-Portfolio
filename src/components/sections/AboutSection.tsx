@@ -1,7 +1,10 @@
 import { ArrowUpRight, Compass, GraduationCap } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { SectionShell } from '@/components/layout/SectionShell';
+import { FluidRevealCard } from '@/components/ui/FluidRevealCard';
 import { GlassCard } from '@/components/ui/GlassCard';
+import { InteractiveIdentityEmblem } from '@/components/ui/InteractiveIdentityEmblem';
+import { MagneticElement } from '@/components/ui/MagneticElement';
 import { SideReveal } from '@/components/ui/SideReveal';
 import { useOptionalMotionPreference } from '@/context/MotionPreferenceContext';
 import { useOptionalUniverseNavigation } from '@/context/UniverseNavigationContext';
@@ -105,48 +108,50 @@ export function AboutSection({ profile = profileData }: AboutSectionProps) {
             className="col-span-4 md:col-span-5 lg:col-span-7 flex flex-col justify-between gap-6 pointer-events-auto"
           >
             {validParagraphs.length > 0 ? (
-              <GlassCard
-                padding="lg"
-                variant="default"
-                className="p-5 sm:p-6 lg:p-7 gap-5 h-full flex flex-col justify-between"
-              >
-                <div className="space-y-3.5">
-                  <p className="type-meta text-[11px] font-medium text-[var(--planet-about)]">
-                    Background
-                  </p>
-                  {validParagraphs.map((paragraph, idx) => (
-                    <p
-                      key={`about-paragraph-${idx}`}
-                      className={
-                        idx === 0
-                          ? 'text-[0.9375rem] sm:text-base lg:text-[1.0625rem] font-medium leading-[1.58] text-[var(--text-primary)] max-w-[60ch]'
-                          : 'type-body text-xs sm:text-[0.875rem] leading-[1.65] text-[var(--text-secondary)] max-w-[64ch]'
-                      }
-                    >
-                      {paragraph}
+              <FluidRevealCard className="h-full rounded-[var(--radius-card)]">
+                <GlassCard
+                  padding="lg"
+                  variant="default"
+                  className="p-5 sm:p-6 lg:p-7 gap-5 h-full flex flex-col justify-between"
+                >
+                  <div className="space-y-3.5">
+                    <p className="type-meta text-[11px] font-medium text-[var(--planet-about)]">
+                      Background
                     </p>
-                  ))}
-                </div>
+                    {validParagraphs.map((paragraph, idx) => (
+                      <p
+                        key={`about-paragraph-${idx}`}
+                        className={
+                          idx === 0
+                            ? 'text-[0.9375rem] sm:text-base lg:text-[1.0625rem] font-medium leading-[1.58] text-[var(--text-primary)] max-w-[60ch]'
+                            : 'type-body text-xs sm:text-[0.875rem] leading-[1.65] text-[var(--text-secondary)] max-w-[64ch]'
+                        }
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[var(--border-subtle)] pt-4">
-                  {VERIFIED_FOCUS_AREAS.map((area) => (
-                    <div
-                      key={area.label}
-                      onMouseEnter={() =>
-                        universeNav?.pulsePlanet('about', 0.65, area.label)
-                      }
-                      className="rounded-[var(--radius-control)] border border-[var(--border-subtle)]/80 bg-[var(--surface-elevated)]/75 p-3.5 transition-colors duration-150 hover:border-[var(--planet-about)]/50"
-                    >
-                      <p className="type-meta text-[11px] text-[var(--planet-about)] mb-1">
-                        {area.label}
-                      </p>
-                      <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
-                        {area.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </GlassCard>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[var(--border-subtle)] pt-4">
+                    {VERIFIED_FOCUS_AREAS.map((area) => (
+                      <div
+                        key={area.label}
+                        onMouseEnter={() =>
+                          universeNav?.pulsePlanet('about', 0.65, area.label)
+                        }
+                        className="nested-surface p-3.5 hover:border-[var(--planet-about)]/50"
+                      >
+                        <p className="type-meta text-[11px] text-[var(--planet-about)] mb-1">
+                          {area.label}
+                        </p>
+                        <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
+                          {area.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </GlassCard>
+              </FluidRevealCard>
             ) : (
               <GlassCard padding="lg" variant="elevated">
                 <p className="type-meta text-[11px] text-[var(--text-muted)] mb-1.5">
@@ -174,9 +179,12 @@ export function AboutSection({ profile = profileData }: AboutSectionProps) {
                 className="relative h-full p-5 sm:p-6 flex flex-col justify-between gap-5 border-[var(--planet-about)]/35"
               >
                 <div className="space-y-4">
-                  <p className="type-meta text-[11px] font-medium text-[var(--planet-about)]">
-                    Education &amp; leadership
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="type-meta text-[11px] font-medium text-[var(--planet-about)]">
+                      Education &amp; leadership
+                    </p>
+                    <InteractiveIdentityEmblem size={44} label="AJ Identity Seal" />
+                  </div>
 
                   <div className="space-y-4">
                     <div className="flex items-start gap-3">
@@ -217,18 +225,20 @@ export function AboutSection({ profile = profileData }: AboutSectionProps) {
 
                 {hasResume && profile.resume && (
                   <div className="border-t border-[var(--border-subtle)]/80 pt-4">
-                    <a
-                      href={profile.resume.url}
-                      download="Austin_Joshua_Resume.pdf"
-                      onClick={() => {
-                        playClick();
-                        universeNav?.pulsePlanet('about', 0.95, 'Resume PDF');
-                      }}
-                      className="inline-flex min-h-[42px] w-full items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--planet-about)]/40 bg-[var(--planet-about)]/12 px-4 py-2 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--planet-about)] hover:bg-[var(--planet-about)]/20 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
-                    >
-                      <span>{profile.resume.label} (PDF)</span>
-                      <ArrowUpRight className="size-4 text-[var(--planet-about)] shrink-0" aria-hidden="true" />
-                    </a>
+                    <MagneticElement className="w-full" maxOffsetPx={5}>
+                      <a
+                        href={profile.resume.url}
+                        download="Austin_Joshua_Resume.pdf"
+                        onClick={() => {
+                          playClick();
+                          universeNav?.pulsePlanet('about', 0.95, 'Resume PDF');
+                        }}
+                        className="inline-flex min-h-[42px] w-full items-center justify-between gap-3 rounded-[var(--radius-nested)] border border-[var(--planet-about)]/40 bg-[var(--planet-about)]/12 px-4 py-2 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--planet-about)] hover:bg-[var(--planet-about)]/20 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+                      >
+                        <span>{profile.resume.label} (PDF)</span>
+                        <ArrowUpRight className="size-4 text-[var(--planet-about)] shrink-0" aria-hidden="true" />
+                      </a>
+                    </MagneticElement>
                   </div>
                 )}
               </GlassCard>

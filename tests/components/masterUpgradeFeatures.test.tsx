@@ -1,0 +1,128 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
+import { App } from '@/App';
+import { BlurredIconSwap } from '@/components/ui/BlurredIconSwap';
+import { FluidRevealCard } from '@/components/ui/FluidRevealCard';
+import { InteractiveIdentityEmblem } from '@/components/ui/InteractiveIdentityEmblem';
+import { MagneticElement } from '@/components/ui/MagneticElement';
+import { ProjectArchitectureDiagram } from '@/components/ui/ProjectArchitectureDiagram';
+import { ProjectCarousel3D } from '@/components/ui/ProjectCarousel3D';
+import { SkillsConstellation } from '@/components/ui/SkillsConstellation';
+import { MotionPreferenceProvider } from '@/context/MotionPreferenceContext';
+import { projectsData } from '@/data/projects';
+import { skillsData } from '@/data/skills';
+
+function renderWithProviders(ui: React.ReactElement) {
+  return render(<MotionPreferenceProvider>{ui}</MotionPreferenceProvider>);
+}
+
+describe('Master Upgrade Interactive Features', () => {
+  const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+    window.localStorage.setItem('aj-cosmic-intro-seen', '1');
+  });
+
+  afterEach(() => {
+    if (originalMatchMedia) {
+      Object.defineProperty(window, 'matchMedia', originalMatchMedia);
+    }
+    vi.restoreAllMocks();
+  });
+
+  it('opens Ctrl+K Command Palette, filters actions, toggles telemetry diagnostic Easter egg, and passes axe', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+
+    expect(screen.queryByRole('dialog', { name: 'Cosmic Command Palette' })).not.toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const palette = screen.getByRole('dialog', { name: 'Cosmic Command Palette' });
+    expect(palette).toBeInTheDocument();
+    expect(await axe(palette)).toHaveNoViolations();
+
+    const searchInput = screen.getByRole('textbox', { name: 'Command search' });
+    await user.type(searchInput, 'Diagnostic');
+    const diagnosticBtn = screen.getByRole('button', { name: /Toggle Telemetry Diagnostic HUD/i });
+    await user.click(diagnosticBtn);
+
+    expect(screen.getByTestId('developer-diagnostic-hud')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Close telemetry diagnostic' }));
+    expect(screen.queryByTestId('developer-diagnostic-hud')).not.toBeInTheDocument();
+  });
+
+  it('renders single-DOM 3D curved project carousel on desktop matchMedia and cycles cards', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes('min-width: 768px'),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ProjectCarousel3D
+        items={projectsData.slice(0, 3).map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          renderCard: (focused) => (
+            <article data-focused={focused ? 'true' : 'false'}>{p.title}</article>
+          ),
+        }))}
+      />,
+    );
+
+    expect(screen.getByTestId('project-carousel-3d')).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(3);
+    expect(screen.getByText('AgriFlux')).toHaveAttribute('data-focused', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Next project in 3D carousel' }));
+    expect(screen.getByText('CIVIQ')).toHaveAttribute('data-focused', 'true');
+  });
+
+  it('renders SkillsConstellation, ProjectArchitectureDiagram, and InteractiveIdentityEmblem accessibly', async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+
+    const { container } = renderWithProviders(
+      <div>
+        <SkillsConstellation
+          categories={skillsData}
+          projects={projectsData}
+          selectedSkillId="typescript"
+          hoveredSkillId={null}
+          onSelectSkillId={onSelect}
+        />
+        <ProjectArchitectureDiagram project={projectsData[0]} />
+        <InteractiveIdentityEmblem />
+        <FluidRevealCard>
+          <MagneticElement>
+            <button type="button">
+              <BlurredIconSwap iconKey="a">
+                <span>Action</span>
+              </BlurredIconSwap>
+            </button>
+          </MagneticElement>
+        </FluidRevealCard>
+      </div>,
+    );
+
+    expect(screen.getByTestId('skills-constellation')).toHaveTextContent('TypeScript bonds');
+    expect(screen.getByTestId('project-architecture-diagram')).toHaveTextContent(
+      'Verified System Topology',
+    );
+    await user.click(screen.getByTestId('interactive-identity-emblem'));
+    expect(screen.getByText('Momentum ×1')).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

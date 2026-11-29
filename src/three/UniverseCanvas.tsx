@@ -75,6 +75,7 @@ export interface UniverseCanvasProps {
   isGyroActiveRef?: RefObject<boolean>;
   planetPulseRef?: RefObject<Record<PlanetId, number>>;
   liveOrbitTimeRef?: RefObject<number>;
+  warpBurstRef?: RefObject<number>;
   onHoverPlanet: (id: PlanetId | null) => void;
   onSelectPlanet: (id: PlanetId) => void;
 }
@@ -92,6 +93,7 @@ export function UniverseCanvas({
   isGyroActiveRef,
   planetPulseRef,
   liveOrbitTimeRef,
+  warpBurstRef,
   onHoverPlanet,
   onSelectPlanet,
 }: UniverseCanvasProps) {
@@ -333,6 +335,7 @@ export function UniverseCanvas({
         isGyroActiveRef={isGyroActiveRef}
         planetPulseRef={planetPulseRef}
         liveOrbitTimeRef={liveOrbitTimeRef}
+        warpBurstRef={warpBurstRef}
         onHoverPlanet={onHoverPlanet}
         onSelectPlanet={onSelectPlanet}
       />,
@@ -352,6 +355,7 @@ export function UniverseCanvas({
     isGyroActiveRef,
     planetPulseRef,
     liveOrbitTimeRef,
+    warpBurstRef,
     onHoverPlanet,
     onSelectPlanet,
   ]);

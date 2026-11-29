@@ -3,9 +3,11 @@ import { m } from 'motion/react';
 import { useRef } from 'react';
 import { GitHubIcon, LinkedInIcon, MailIcon } from '@/components/icons/SocialIcons';
 import { SectionShell } from '@/components/layout/SectionShell';
+import { BlurredIconSwap } from '@/components/ui/BlurredIconSwap';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { LiveAnnouncer } from '@/components/ui/LiveAnnouncer';
+import { MagneticElement } from '@/components/ui/MagneticElement';
 import { SideReveal } from '@/components/ui/SideReveal';
 import { useOptionalUniverseNavigation } from '@/context/UniverseNavigationContext';
 import { contactData } from '@/data/contact';
@@ -121,36 +123,42 @@ export function ContactSection({ contact = contactData }: ContactSectionProps) {
                       </a>
 
                       <div className="flex flex-wrap items-center gap-3 pt-0.5">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => {
-                            void handleCopyEmail();
-                          }}
-                          leftIcon={
-                            status === 'copied' ? (
-                              <Check className="size-3.5 text-[var(--status-success)]" />
-                            ) : (
-                              <Copy className="size-3.5" />
-                            )
-                          }
-                          aria-label={
-                            status === 'copied'
-                              ? 'Email address copied'
-                              : 'Copy Email'
-                          }
-                        >
-                          {status === 'copied' ? 'Copied' : 'Copy'}
-                        </Button>
+                        <MagneticElement maxOffsetPx={5}>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              void handleCopyEmail();
+                            }}
+                            leftIcon={
+                              <BlurredIconSwap iconKey={status === 'copied' ? 'copied' : 'copy'}>
+                                {status === 'copied' ? (
+                                  <Check className="size-3.5 text-[var(--status-success)]" />
+                                ) : (
+                                  <Copy className="size-3.5" />
+                                )}
+                              </BlurredIconSwap>
+                            }
+                            aria-label={
+                              status === 'copied'
+                                ? 'Email address copied'
+                                : 'Copy Email'
+                            }
+                          >
+                            {status === 'copied' ? 'Copied' : 'Copy'}
+                          </Button>
+                        </MagneticElement>
 
-                        <a
-                          href={`mailto:${validEmail}`}
-                          onClick={() => playClick()}
-                          className="inline-flex min-h-[40px] md:min-h-[36px] items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--planet-contact)]/45 bg-[var(--planet-contact)]/12 px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-primary)] hover:border-[var(--planet-contact)] hover:bg-[var(--planet-contact)]/20 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
-                        >
-                          <span>Compose Mail</span>
-                          <ArrowUpRight className="size-3.5 text-[var(--planet-contact)]" aria-hidden="true" />
-                        </a>
+                        <MagneticElement maxOffsetPx={5}>
+                          <a
+                            href={`mailto:${validEmail}`}
+                            onClick={() => playClick()}
+                            className="inline-flex min-h-[40px] md:min-h-[36px] items-center gap-1.5 rounded-[var(--radius-nested)] border border-[var(--planet-contact)]/45 bg-[var(--planet-contact)]/12 px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-primary)] hover:border-[var(--planet-contact)] hover:bg-[var(--planet-contact)]/20 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+                          >
+                            <span>Compose Mail</span>
+                            <ArrowUpRight className="size-3.5 text-[var(--planet-contact)]" aria-hidden="true" />
+                          </a>
+                        </MagneticElement>
                       </div>
                     </div>
 

@@ -2,6 +2,7 @@ import { ArrowUpRight, X } from 'lucide-react';
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { ProjectArchitectureDiagram } from '@/components/ui/ProjectArchitectureDiagram';
 import { TagChip } from '@/components/ui/TagChip';
 import { useOptionalMotionPreference } from '@/context/MotionPreferenceContext';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
@@ -297,6 +298,10 @@ function ProjectDetailDialogInner({
                 {project.approach}
               </p>
             </div>
+          )}
+
+          {validStack.length > 0 && (
+            <ProjectArchitectureDiagram project={project} />
           )}
 
           {validOutcomes.length > 0 && (

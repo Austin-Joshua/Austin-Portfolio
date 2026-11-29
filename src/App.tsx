@@ -1,5 +1,5 @@
 import { LazyMotion, MotionConfig } from 'motion/react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { CosmicIntroLoader } from '@/components/layout/CosmicIntroLoader';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
@@ -12,6 +12,8 @@ import { ExperienceSection } from '@/components/sections/ExperienceSection';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { ProjectsSection } from '@/components/sections/ProjectsSection';
 import { SkillsSection } from '@/components/sections/SkillsSection';
+import { CommandPalette } from '@/components/ui/CommandPalette';
+import { DeveloperEasterEgg } from '@/components/ui/DeveloperEasterEgg';
 import { ScrollToTopButton } from '@/components/ui/ScrollToTopButton';
 import {
   UniverseNavigationProvider,
@@ -30,6 +32,66 @@ const loadMotionFeatures = () =>
 
 function CosmicPortfolioShell() {
   const { scrollProgressRef } = useUniverseNavigation();
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [diagnosticOpen, setDiagnosticOpen] = useState(false);
+
+  // Global Ctrl+K / Cmd+K command palette + Konami / 5-tap emblem developer Easter egg
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const konami = [
+      'arrowup',
+      'arrowup',
+      'arrowdown',
+      'arrowdown',
+      'arrowleft',
+      'arrowright',
+      'arrowleft',
+      'arrowright',
+      'b',
+      'a',
+    ];
+    let konamiIdx = 0;
+    let tapTimes: number[] = [];
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen((prev) => !prev);
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      if (key === konami[konamiIdx]) {
+        konamiIdx += 1;
+        if (konamiIdx === konami.length) {
+          konamiIdx = 0;
+          setDiagnosticOpen((prev) => !prev);
+        }
+      } else {
+        konamiIdx = key === konami[0] ? 1 : 0;
+      }
+    };
+
+    const handleOpenCommand = () => setCommandOpen(true);
+    const handleEmblemTap = () => {
+      const now = Date.now();
+      tapTimes = [...tapTimes.filter((t) => now - t < 1800), now];
+      if (tapTimes.length >= 5) {
+        tapTimes = [];
+        setDiagnosticOpen((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('aj-open-command-palette', handleOpenCommand);
+    window.addEventListener('aj-emblem-tap', handleEmblemTap);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('aj-open-command-palette', handleOpenCommand);
+      window.removeEventListener('aj-emblem-tap', handleEmblemTap);
+    };
+  }, []);
 
   // Initial route alignment & legacy hash/query normalization after React mounts
   useEffect(() => {
@@ -127,6 +189,15 @@ function CosmicPortfolioShell() {
       </main>
       <ScrollToTopButton />
       <Footer />
+      <CommandPalette
+        isOpen={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onToggleDiagnostic={() => setDiagnosticOpen((prev) => !prev)}
+      />
+      <DeveloperEasterEgg
+        isOpen={diagnosticOpen}
+        onClose={() => setDiagnosticOpen(false)}
+      />
     </RootErrorBoundary>
   );
 }

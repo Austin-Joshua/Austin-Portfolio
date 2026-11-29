@@ -2,6 +2,7 @@ import { Compass, Download, FolderGit2, Mail } from 'lucide-react';
 import { useEffect, useState, type MouseEvent, type PointerEvent } from 'react';
 import { SectionShell } from '@/components/layout/SectionShell';
 import { HeroPortraitReveal } from '@/components/ui/HeroPortraitReveal';
+import { MagneticElement } from '@/components/ui/MagneticElement';
 import { SolarSystemHud } from '@/components/ui/SolarSystemHud';
 import { useMotionPreference } from '@/context/MotionPreferenceContext';
 import { useOptionalUniverseNavigation } from '@/context/UniverseNavigationContext';
@@ -155,48 +156,56 @@ export function HeroSection({ profile = profileData }: HeroSectionProps) {
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-1">
-              <a
-                href={getSectionRoute('projects')}
-                onClick={(event) => handleJump(event, 'projects')}
-                aria-label="View Projects"
-                title="Projects"
-                className="group inline-flex min-h-[44px] min-w-[44px] md:h-11 md:w-11 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 text-[var(--text-secondary)] hover:text-[var(--planet-projects)] hover:border-[var(--planet-projects)] active:scale-95 transition-[color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
-              >
-                <FolderGit2 className="size-4 md:size-[18px] shrink-0" aria-hidden="true" />
-              </a>
+              <MagneticElement>
+                <a
+                  href={getSectionRoute('projects')}
+                  onClick={(event) => handleJump(event, 'projects')}
+                  aria-label="View Projects"
+                  title="Projects"
+                  className="group inline-flex min-h-[44px] min-w-[44px] md:h-11 md:w-11 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 text-[var(--text-secondary)] hover:text-[var(--planet-projects)] hover:border-[var(--planet-projects)] active:scale-95 transition-[color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+                >
+                  <FolderGit2 className="size-4 md:size-[18px] shrink-0" aria-hidden="true" />
+                </a>
+              </MagneticElement>
 
-              <a
-                href={getSectionRoute('contact')}
-                onClick={(event) => handleJump(event, 'contact')}
-                aria-label="Contact Me"
-                title="Contact"
-                className="group inline-flex min-h-[44px] min-w-[44px] md:h-11 md:w-11 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 text-[var(--text-secondary)] hover:text-[var(--planet-contact)] hover:border-[var(--planet-contact)] active:scale-95 transition-[color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
-              >
-                <Mail className="size-4 md:size-[18px] shrink-0" aria-hidden="true" />
-              </a>
+              <MagneticElement>
+                <a
+                  href={getSectionRoute('contact')}
+                  onClick={(event) => handleJump(event, 'contact')}
+                  aria-label="Contact Me"
+                  title="Contact"
+                  className="group inline-flex min-h-[44px] min-w-[44px] md:h-11 md:w-11 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 text-[var(--text-secondary)] hover:text-[var(--planet-contact)] hover:border-[var(--planet-contact)] active:scale-95 transition-[color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+                >
+                  <Mail className="size-4 md:size-[18px] shrink-0" aria-hidden="true" />
+                </a>
+              </MagneticElement>
 
               {hasResume && profile.resume && (
-                <a
-                  href={profile.resume.url}
-                  download="Austin_Joshua_Resume.pdf"
-                  onClick={() => playClick()}
-                  aria-label="Résumé"
-                  title="Download Résumé (PDF)"
-                  className="group inline-flex min-h-[44px] min-w-[44px] md:h-11 md:w-11 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 text-[var(--text-secondary)] hover:text-[var(--planet-sun)] hover:border-[var(--planet-sun)] active:scale-95 transition-[color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
-                >
-                  <Download className="size-4 md:size-[18px] shrink-0" aria-hidden="true" />
-                </a>
+                <MagneticElement>
+                  <a
+                    href={profile.resume.url}
+                    download="Austin_Joshua_Resume.pdf"
+                    onClick={() => playClick()}
+                    aria-label="Résumé"
+                    title="Download Résumé (PDF)"
+                    className="group inline-flex min-h-[44px] min-w-[44px] md:h-11 md:w-11 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 text-[var(--text-secondary)] hover:text-[var(--planet-sun)] hover:border-[var(--planet-sun)] active:scale-95 transition-[color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+                  >
+                    <Download className="size-4 md:size-[18px] shrink-0" aria-hidden="true" />
+                  </a>
+                </MagneticElement>
               )}
 
-              <a
-                href={getSectionRoute('about')}
-                onClick={(event) => handleJump(event, 'about')}
-                aria-label="Explore About Planet"
-                title="Explore Planets"
-                className="group inline-flex min-h-[44px] min-w-[44px] md:h-11 md:w-11 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 text-[var(--text-secondary)] hover:text-[var(--planet-about)] hover:border-[var(--planet-about)] active:scale-95 transition-[color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
-              >
-                <Compass className="size-4 md:size-[18px] shrink-0" aria-hidden="true" />
-              </a>
+              <MagneticElement>
+                <a
+                  href={getSectionRoute('about')}
+                  onClick={(event) => handleJump(event, 'about')}
+                  aria-label="Explore About Planet"
+                  title="Explore Planets"
+                  className="group inline-flex min-h-[44px] min-w-[44px] md:h-11 md:w-11 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 text-[var(--text-secondary)] hover:text-[var(--planet-about)] hover:border-[var(--planet-about)] active:scale-95 transition-[color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+                >
+                  <Compass className="size-4 md:size-[18px] shrink-0" aria-hidden="true" />
+                </a>
+              </MagneticElement>
             </div>
           </div>
         </div>

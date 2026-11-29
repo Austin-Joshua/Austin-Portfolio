@@ -9,9 +9,9 @@
 ## 1. Visual Identity & Core Design Principles
 
 AJ Cosmic Universe permanently unifies the portfolio under a single **Cosmic Night** (`#020307`) dark identity — removing light mode entirely — combining:
-1. **Interactive 3D Solar System:** Central pulsing `Sun` (**Austin Joshua**) orbited by six distinct procedural Canvas2D-textured lit planets, atmospheric rings, moons, and a two-layer scroll-velocity & pointer-reactive `HyperspaceStarfield`.
-2. **Swiss Experimental Grid & Hierarchy:** Fluid `clamp()` display typography (`Syne`, `Inter`, `JetBrains Mono`), exposed `1px` rules (`--border-subtle`), numbered cosmic orbital indices (`01`–`07`), and `1360px` max content container.
-3. **Dark Metallic Glassmorphism:** Frosted cosmic surfaces backed by verified opacity & blur tokens (`--glass-blur: 14px`, `--glass-blur-strong: 22px`) and `@supports not (backdrop-filter: blur(1px))` solid surface fallbacks (`--surface-elevated`).
+1. **Interactive 3D Solar System & Morphing Particles:** Central pulsing `Sun` (**Austin Joshua**) orbited by six procedural Canvas2D-textured lit planets, atmospheric rings, moons, `ParticleMorphCloud` section transitions, and a two-layer scroll-velocity & warp-burst reactive `HyperspaceStarfield`.
+2. **Unified Sleek Typography (`Outfit` + `Plus Jakarta Sans`):** Self-hosted `woff2` fonts (`Outfit` 600/700/800 display, `Plus Jakarta Sans` 400/500/600 UI/body/metadata), refined sleek section scales (`--text-h2: 1.5rem -> 2.25rem`), alpha borders, and mathematically nested corner radii (`--radius-nested: calc(var(--radius-card) - 0.25rem)`).
+3. **OKLCH Dark Depth & Tactile Primitives:** Frosted cosmic surfaces layered in perceptual OKLCH (`oklch(11.5%..21.5%)`), paired with `FluidRevealCard`, `MagneticElement`, `BlurredIconSwap`, `InteractiveIdentityEmblem`, `ProjectCarousel3D`, `SkillsConstellation`, and `CommandPalette` (`Ctrl+K`).
 
 ---
 
@@ -64,8 +64,9 @@ All surface, text, border, and planetary accent tokens below match `src/styles/t
 
 ## 3. Typography & Responsive Grid
 
-- **Fonts (Self-Hosted `woff2`):** `Syne` (`600`, `700`), `Inter` (`400`, `500`, `600`), `JetBrains Mono` (`400`, `500`).
-- **Fluid Scale (`tokens.css`):** `--text-hero` (`2.75rem -> 5.5rem`, `min(..., 13.75vw)`), `--text-h2` (`1.875rem -> 3.25rem`, `min(..., 11vw)`), `--text-h3` (`1.25rem -> 1.625rem`), `--text-lead` (`1.0625rem -> 1.25rem`), `--text-body` (`1rem`, max `<= 68ch`), `--text-meta` (`0.75rem -> 0.8125rem`).
+- **Fonts (Self-Hosted `woff2`):** `Outfit` (`600`, `700`, `800`), `Plus Jakarta Sans` (`400`, `500`, `600`) across every page and route.
+- **Fluid Scale (`tokens.css`):** `--text-hero` (`3.25rem -> 7rem`), `--text-h2` (`1.5rem -> 2.25rem`), `--text-h3` (`1.02rem -> 1.1875rem`), `--text-lead` (`0.84375rem -> 0.9375rem`), `--text-body` (`0.8125rem -> 0.875rem`), `--text-meta` (`0.6875rem -> 0.75rem`).
+- **Nested Corner Radii:** `--radius-card: 0.625rem`, `--radius-nested: calc(var(--radius-card) - 0.25rem)`, `--radius-chip: calc(var(--radius-nested) - 0.125rem)`, `--radius-modal: 0.875rem`, `--radius-modal-inner: calc(var(--radius-modal) - 0.375rem)`.
 - **Grid:** `--container-max: 85rem` (`1360px`), 4 cols mobile (`16px` gap), 8 cols tablet (`20px` gap), 12 cols desktop (`24px` gap), `scroll-padding-top: 88px` + mobile `scroll-padding-bottom: 5.5rem` (matching fixed bottom 6-planet dock).
 
 ---

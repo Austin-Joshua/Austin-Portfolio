@@ -5,6 +5,7 @@ import { SectionShell } from '@/components/layout/SectionShell';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { LiveAnnouncer } from '@/components/ui/LiveAnnouncer';
 import { SideReveal } from '@/components/ui/SideReveal';
+import { SkillsConstellation } from '@/components/ui/SkillsConstellation';
 import { useOptionalMotionPreference } from '@/context/MotionPreferenceContext';
 import { useOptionalUniverseNavigation } from '@/context/UniverseNavigationContext';
 import { projectsData } from '@/data/projects';
@@ -215,6 +216,27 @@ export function SkillsSection({
         </LayoutGroup>
 
         <LiveAnnouncer message={announcement} politeness="polite" />
+
+        <SkillsConstellation
+          categories={validCategories}
+          projects={projects}
+          selectedSkillId={selectedSkillId}
+          hoveredSkillId={hoveredSkillId}
+          onSelectSkillId={(nextId) => {
+            setSelectedSkillId(nextId);
+            if (!nextId) {
+              universeNav?.pulsePlanet('skills', 0.85, '');
+              return;
+            }
+            for (const cat of validCategories) {
+              const found = cat.items.find((s) => s.id === nextId);
+              if (found) {
+                universeNav?.pulsePlanet('skills', 1.0, found.name);
+                break;
+              }
+            }
+          }}
+        />
 
         <div
           id={tabPanelId}

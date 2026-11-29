@@ -57,20 +57,20 @@ Portfolio/
 │   │   ├── universeConfig.ts              # Sun + 6 planet orbital radii, colors, speeds & camera views
 │   │   ├── planetTextures.ts              # Deterministic PRNG seeded Canvas2D albedo/bump generators
 │   │   ├── starfieldPhysics.ts            # Pure star layer warp velocity & depth-parallax math
-│   │   ├── HyperspaceStarfield.tsx        # Two-layer custom GLSL shader starfield (pointer + scroll warp)
+│   │   ├── HyperspaceStarfield.tsx        # Two-layer custom GLSL shader starfield (warp burst + section tint)
+│   │   ├── ParticleMorphCloud.tsx         # Section-reactive ballistic disintegration & orbital reconstruction
 │   │   ├── SolarSystemPlanets.tsx         # Pulsing Sun core + 6 lit procedural planets, rings & moons
 │   │   ├── CosmicCameraRig.tsx            # Smooth Explore orbit <-> Guided planet focus camera rig
-│   │   ├── SolarSystemScene.tsx           # Root R3F lighting, background #020307, stars, planets & rig
+│   │   ├── SolarSystemScene.tsx           # Root R3F lighting, background #020307, stars, planets, morphs & rig
 │   │   ├── UniverseCanvas.tsx             # Selective three extend(), visibility pause, context-loss guard
 │   │   ├── UniverseLayer.tsx              # Fixed inset-0 z-0 wrapper + Suspense + ErrorBoundary
 │   │   ├── UniverseFallback.tsx           # Deterministic pitch-black cosmic SVG/CSS orbital fallback
 │   │   └── useQualityTier.ts              # Desktop-high / mobile-conserving / static capability tiering
 │   ├── utils/
-│   │   ├── introStorage.ts                # aj-cosmic-intro-seen storage/reduced-motion safety helpers
-│   │   └── ...                            # dataGuards, projectFilters, scrollNavigation, skillCrossRef, slugValidation
+│   │   └── ...                            # dataGuards, gyroParallax, projectFilters, scrollNavigation, skillCrossRef, slugValidation, soundEffects
 │   └── components/
 │       ├── layout/                        # CosmicIntroLoader, Navbar, DesktopSectionRail, ScrollProgressBar, SectionShell, SkipLink, Footer
-│       ├── ui/                            # SolarSystemHud, ScrollToTopButton, HeroPortraitReveal, PortraitSlot, ProjectDetailModal, GlassCard, Button, TagChip, LiveAnnouncer
+│       ├── ui/                            # CommandPalette, DeveloperEasterEgg, ProjectCarousel3D, ProjectArchitectureDiagram, SkillsConstellation, InteractiveIdentityEmblem, FluidRevealCard, MagneticElement, BlurredIconSwap, SolarSystemHud, ScrollToTopButton, HeroPortraitReveal, ProjectDetailModal, GlassCard, Button, TagChip, LiveAnnouncer
 │       └── sections/                      # HeroSection, AboutSection, SkillsSection, ProjectsSection, ExperienceSection, AchievementsSection, ContactSection
 └── tests/
     ├── unit/                              # phase4DataAndUtils, cosmicUniversePhysics, universeConfig, scrollProgress, slugValidation, useWebGLSupport

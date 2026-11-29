@@ -9,6 +9,7 @@ import type {
 import type { SectionId } from '@/data/sections';
 import { CosmicCameraRig } from '@/three/CosmicCameraRig';
 import { HyperspaceStarfield } from '@/three/HyperspaceStarfield';
+import { ParticleMorphCloud } from '@/three/ParticleMorphCloud';
 import { SolarSystemPlanets } from '@/three/SolarSystemPlanets';
 import { COSMIC_PALETTE, type PlanetId } from '@/three/universeConfig';
 import type { QualityTierConfig } from '@/three/useQualityTier';
@@ -26,6 +27,7 @@ export interface SolarSystemSceneProps {
   isGyroActiveRef?: RefObject<boolean>;
   planetPulseRef?: RefObject<Record<PlanetId, number>>;
   liveOrbitTimeRef?: RefObject<number>;
+  warpBurstRef?: RefObject<number>;
   onHoverPlanet: (id: PlanetId | null) => void;
   onSelectPlanet: (id: PlanetId) => void;
 }
@@ -43,6 +45,7 @@ export function SolarSystemScene({
   isGyroActiveRef,
   planetPulseRef,
   liveOrbitTimeRef,
+  warpBurstRef,
   onHoverPlanet,
   onSelectPlanet,
 }: SolarSystemSceneProps) {
@@ -102,6 +105,16 @@ export function SolarSystemScene({
         scrollVelocityRef={scrollVelocityRef}
         isGyroActiveRef={isGyroActiveRef}
         hoveredPlanet={hoveredPlanet}
+        activeSection={activeSection}
+        warpBurstRef={warpBurstRef}
+      />
+
+      <ParticleMorphCloud
+        activeSection={activeSection}
+        orbitScale={orbitScale}
+        qualityTier={qualityTier}
+        prefersReducedMotion={prefersReducedMotion}
+        elapsedTimeRef={elapsedTimeRef}
       />
 
       <SolarSystemPlanets

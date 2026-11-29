@@ -63,40 +63,45 @@
   --section-py-desktop: 4rem;
   --nav-offset: 5.5rem;
 
-  /* Radii — sleek cosmic geometry */
-  --radius-control: 0.375rem;
+  /* Radii — mathematically nested corner geometry (inner = outer - padding) */
+  --radius-outer: 0.75rem;
+  --radius-modal: 0.875rem;
+  --radius-modal-inner: calc(var(--radius-modal) - 0.375rem);
   --radius-card: 0.625rem;
-  --radius-modal: 0.75rem;
+  --radius-nested: calc(var(--radius-card) - 0.25rem);
+  --radius-control: calc(var(--radius-card) - 0.25rem);
+  --radius-chip: calc(var(--radius-nested) - 0.125rem);
   --radius-portrait: 0.875rem;
 
-  /* Deep pitch-black cosmic surfaces (neutral silver/graphite, never purple-washed) */
+  /* Deep pitch-black cosmic & Abyssal dark depth hierarchy in perceptual OKLCH */
   --surface-canvas: #020307;
-  --surface-elevated: #070a11;
-  --surface-card: #0c101a;
-  --surface-card-hover: #131928;
-  --surface-glass: rgba(7, 10, 17, 0.82);
-  --surface-glass-strong: rgba(3, 5, 10, 0.94);
-  --surface-scrim: rgba(2, 3, 7, 0.9);
+  --surface-canvas-oklch: oklch(11.5% 0.014 258);
+  --surface-elevated: oklch(14.5% 0.018 256);
+  --surface-card: oklch(17.5% 0.022 254);
+  --surface-card-hover: oklch(21.5% 0.026 252);
+  --surface-glass: oklch(14.5% 0.018 256 / 0.82);
+  --surface-glass-strong: oklch(12% 0.015 258 / 0.94);
+  --surface-scrim: oklch(10% 0.012 258 / 0.9);
 
-  /* Crisp starlight inks & silver chrome foregrounds */
-  --text-primary: #f3f6fb;
-  --text-secondary: #c2ccd9;
-  --text-muted: #8f9cb0;
-  --text-on-accent: #020307;
+  /* Crisp starlight inks & Liquid Chrome foregrounds (OKLCH) */
+  --text-primary: oklch(97% 0.008 250);
+  --text-secondary: oklch(83% 0.022 250);
+  --text-muted: oklch(68% 0.028 252);
+  --text-on-accent: oklch(11.5% 0.014 258);
 
-  /* Neutral metallic silver-chrome primary UI accent + solar & status markers */
-  --accent-primary: #dce4f0;
-  --accent-primary-deep: #9aa8bd;
-  --accent-secondary: #38bdf8;
-  --accent-primary-glow: rgba(220, 228, 240, 0.16);
-  --accent-chrome: #edf2f8;
-  --accent-chrome-muted: #98a4b8;
-  --accent-gold: #f5b841;
-  --accent-gold-line: rgba(245, 184, 65, 0.5);
-  --accent-copper: #fb923c;
-  --accent-copper-deep: #c2571a;
+  /* Neutral metallic Liquid Chrome primary UI accent + Obsidian Gold & Copper markers */
+  --accent-primary: oklch(91% 0.018 250);
+  --accent-primary-deep: oklch(72% 0.028 252);
+  --accent-secondary: oklch(77% 0.14 225);
+  --accent-primary-glow: oklch(91% 0.018 250 / 0.16);
+  --accent-chrome: oklch(95% 0.01 250);
+  --accent-chrome-muted: oklch(71% 0.026 252);
+  --accent-gold: oklch(81% 0.155 82);
+  --accent-gold-line: oklch(81% 0.155 82 / 0.48);
+  --accent-copper: oklch(74% 0.175 48);
+  --accent-copper-deep: oklch(52% 0.155 38);
 
-  /* Distinct Solar System Planet Signatures */
+  /* Distinct Solar System Planet Signatures (+ OKLCH mix-derived atmospheric variants) */
   --planet-sun: #ffb347;
   --planet-about: #38bdf8;
   --planet-skills: #818cf8;
@@ -104,40 +109,54 @@
   --planet-experience: #2dd4bf;
   --planet-achievements: #facc15;
   --planet-contact: #f472b6;
+  --planet-sun-soft: color-mix(in oklch, var(--planet-sun) 18%, transparent);
+  --planet-about-soft: color-mix(in oklch, var(--planet-about) 18%, transparent);
+  --planet-skills-soft: color-mix(in oklch, var(--planet-skills) 18%, transparent);
+  --planet-projects-soft: color-mix(in oklch, var(--planet-projects) 18%, transparent);
+  --planet-experience-soft: color-mix(in oklch, var(--planet-experience) 18%, transparent);
+  --planet-achievements-soft: color-mix(in oklch, var(--planet-achievements) 18%, transparent);
+  --planet-contact-soft: color-mix(in oklch, var(--planet-contact) 18%, transparent);
 
-  /* Borders, focus & semantic feedback */
-  --border-subtle: rgba(195, 204, 217, 0.12);
-  --border-glass: rgba(220, 228, 240, 0.18);
-  --border-glass-strong: rgba(237, 242, 248, 0.38);
-  --focus-ring: #f5b841;
+  /* Subtle alpha transparency borders for layered dark surfaces */
+  --border-subtle: oklch(84% 0.02 252 / 0.11);
+  --border-glass: oklch(90% 0.018 250 / 0.16);
+  --border-glass-strong: oklch(94% 0.014 248 / 0.34);
+  --focus-ring: oklch(81% 0.155 82);
 
-  --status-success: #2dd4bf;
-  --status-warning: #f5b841;
+  --status-success: oklch(78% 0.135 178);
+  --status-warning: oklch(81% 0.155 82);
 
   /* Shadows & cosmic depth */
   --shadow-glass:
-    0 8px 28px rgba(0, 0, 0, 0.68),
-    0 1px 0 rgba(255, 255, 255, 0.08) inset;
+    0 10px 30px oklch(4% 0.01 260 / 0.68),
+    0 1px 0 oklch(100% 0 0 / 0.07) inset;
   --shadow-elevated:
-    0 20px 56px rgba(0, 0, 0, 0.84),
-    0 1px 0 rgba(255, 255, 255, 0.09) inset;
+    0 22px 58px oklch(4% 0.01 260 / 0.84),
+    0 1px 0 oklch(100% 0 0 / 0.09) inset;
 
-  /* Atmospheric gradients */
+  /* Smooth perceptual OKLCH atmospheric gradients */
   --grad-hero-radial: radial-gradient(ellipse 64% 58% at 68% 48%,
-      rgba(255, 179, 71, 0.12) 0%,
-      rgba(56, 189, 248, 0.05) 44%,
+      oklch(81% 0.155 72 / 0.12) 0%,
+      oklch(77% 0.14 225 / 0.05) 44%,
       transparent 78%);
   --grad-card-accent: linear-gradient(135deg,
-      rgba(220, 228, 240, 0.04) 0%,
+      oklch(92% 0.015 250 / 0.045) 0%,
       transparent 100%);
 
   --glass-blur: 10px;
   --glass-blur-strong: 14px;
-  --transition-cosmic: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-cosmic: 170ms;
+  --duration-cine: 360ms;
+  --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-cosmic: var(--duration-cosmic) var(--ease-swiss);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --duration-fast: 0ms;
+    --duration-cosmic: 0ms;
+    --duration-cine: 0ms;
     --transition-cosmic: 0ms;
   }
 }

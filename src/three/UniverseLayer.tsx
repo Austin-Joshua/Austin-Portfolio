@@ -29,6 +29,7 @@ export function UniverseLayer() {
     isGyroActiveRef,
     planetPulseRef,
     liveOrbitTimeRef,
+    warpBurstRef,
   } = useUniverseNavigation();
   const [shouldLoadCanvas, setShouldLoadCanvas] = useState(false);
 
@@ -68,6 +69,7 @@ export function UniverseLayer() {
           isGyroActiveRef={isGyroActiveRef}
           planetPulseRef={planetPulseRef}
           liveOrbitTimeRef={liveOrbitTimeRef}
+          warpBurstRef={warpBurstRef}
           onHoverPlanet={setHoveredPlanet}
           onSelectPlanet={navigateToPlanet}
         />

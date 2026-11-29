@@ -21,19 +21,20 @@ index.html (<head> Pre-Paint Script: data-theme="dark", intro pre-check, SEO/fav
            ├─► DesktopSectionRail (xl vertical 01-07 nav) + Mobile fixed 6-planet dock
            ├─► UniverseLayer (z-0, fixed inset-0, pointer-events-none, aria-hidden="true")
            │    ├─ [WebGL OK] React.lazy(UniverseCanvas) -> SolarSystemScene
-           │    │    ├─ HyperspaceStarfield (far+near shader layers: pointer parallax + scroll velocity warp)
+           │    │    ├─ HyperspaceStarfield (far+near shader layers: warp burst & section-aware tint)
+           │    │    ├─ ParticleMorphCloud (ballistic disintegration & orbital reconstruction per section)
            │    │    ├─ SolarSystemPlanets (Sun + 6 procedural textured lit planets + rings + moons)
            │    │    └─ CosmicCameraRig (reconciles Explore orbit & Guided planet framing)
            │    └─ [No WebGL / Reduced Motion / Error] UniverseFallback (pitch-black cosmic SVG)
            ├─► <main id="main-content">
-           │    ├─ #hero         Sun Overview (AJ badge, H1, CTAs, watermark + HeroPortraitReveal, SolarSystemHud)
-           │    ├─ #about        Terra Cyan · Identity (RIT/Infinitus dossier, Résumé, parallax PortraitSlot)
-           │    ├─ #skills       Aether Violet · Molecular Core (Atomic/molecular clusters + bonds + project cross-ref)
-           │    ├─ #projects     Pyros Amber · Flagship Systems (Filters + Orbital World Inspector + 5 worlds + modal)
+           │    ├─ #hero         Sun Overview (Flat 2D fluid-hover/click HeroPortraitReveal, Magnetic CTAs, SolarSystemHud)
+           │    ├─ #about        Terra Cyan · Identity (FluidRevealCard dossier, InteractiveIdentityEmblem, Résumé)
+           │    ├─ #skills       Aether Violet · Molecular Core (SkillsConstellation + atomic clusters + cross-refs)
+           │    ├─ #projects     Pyros Amber · Flagship Systems (Filters + ProjectCarousel3D + modal w/ Architecture Diagram)
            │    ├─ #experience   Viridis Teal · Trajectory Arc (Emerald trajectory schematic + factual empty state)
            │    ├─ #achievements Solstice Gold · Constellation (3 verified hackathon awards + certs/leadership)
-           │    └─ #contact      Nova Rose · Signal Relay (Rose pulsing signal + mailto + Copy Email + socials)
-           └─► Footer + ScrollToTopButton + Portal(ProjectDetailModal)
+           │    └─ #contact      Nova Rose · Signal Relay (mailto + BlurredIconSwap Copy + socials)
+           └─► Footer + ScrollToTopButton + CommandPalette (Ctrl+K) + DeveloperEasterEgg + Portal(ProjectDetailModal)
 ```
 
 ---

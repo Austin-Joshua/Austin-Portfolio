@@ -33,8 +33,8 @@ export function SideReveal({
     <m.div
       data-testid="side-reveal"
       data-direction={direction}
-      initial={{ opacity: 0, x: offset }}
-      whileInView={{ opacity: 1, x: 0 }}
+      initial={{ opacity: 0, x: offset, scale: 0.97 }}
+      whileInView={{ opacity: 1, x: 0, scale: 1 }}
       viewport={{ once: false, amount: 0.06 }}
       transition={{
         duration: 0.36,

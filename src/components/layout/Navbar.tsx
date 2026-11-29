@@ -10,6 +10,7 @@ import {
 import type { MouseEvent, RefObject } from 'react';
 import { DesktopSectionRail } from '@/components/layout/DesktopSectionRail';
 import { ScrollProgressBar } from '@/components/layout/ScrollProgressBar';
+import { MagneticElement } from '@/components/ui/MagneticElement';
 import { useMotionPreference } from '@/context/MotionPreferenceContext';
 import { useOptionalUniverseNavigation } from '@/context/UniverseNavigationContext';
 import { PRIMARY_NAV_SECTIONS, type SectionId } from '@/data/sections';
@@ -56,22 +57,29 @@ export function Navbar({ scrollProgressRef }: NavbarProps) {
     <>
       <header className="relative z-40 pointer-events-none pt-[max(0.75rem,env(safe-area-inset-top))] pb-1 md:fixed md:inset-x-0 md:top-3 md:pt-0 md:pb-0">
         <div className="container-portfolio">
-          {/* Desktop sticky pill (AJ Logo ONLY + minimal section links) */}
+          {/* Desktop sticky pill (AJ Logo ONLY + minimal section links + subtle Ctrl+K trigger) */}
           <div className="hidden md:flex relative glass-surface pointer-events-auto flex-nowrap w-full min-h-[58px] items-center justify-between gap-x-4 px-5 lg:px-7">
-            <a
-              href={getSectionRoute('hero')}
-              onClick={(event) => handleAnchorClick(event, 'hero')}
-              aria-label="Austin Joshua — Return to Sun Overview"
-              className="group inline-flex min-h-[44px] min-w-[44px] items-center justify-center shrink-0 rounded-full p-1 transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
-            >
-              <img
-                src="/assets/brand/aj-emblem.png"
-                alt="AJ"
-                width={38}
-                height={38}
-                className="h-9 w-9 rounded-full object-contain drop-shadow-[0_0_10px_rgba(255,179,71,0.22)] transition-[filter] duration-300 ease-out group-hover:drop-shadow-[0_0_18px_rgba(255,179,71,0.52)]"
-              />
-            </a>
+            <MagneticElement maxOffsetPx={4}>
+              <a
+                href={getSectionRoute('hero')}
+                onClick={(event) => {
+                  handleAnchorClick(event, 'hero');
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('aj-emblem-tap'));
+                  }
+                }}
+                aria-label="Austin Joshua — Return to Sun Overview"
+                className="group inline-flex min-h-[44px] min-w-[44px] items-center justify-center shrink-0 rounded-full p-1 transition-transform duration-200 hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+              >
+                <img
+                  src="/assets/brand/aj-emblem.png"
+                  alt="AJ"
+                  width={38}
+                  height={38}
+                  className="h-9 w-9 rounded-full object-contain drop-shadow-[0_0_10px_rgba(255,179,71,0.22)] transition-[filter] duration-300 ease-out group-hover:drop-shadow-[0_0_18px_rgba(255,179,71,0.52)]"
+                />
+              </a>
+            </MagneticElement>
 
             <nav aria-label="Primary" className="flex flex-wrap items-center gap-1 lg:gap-2 min-w-0">
               {PRIMARY_NAV_SECTIONS.map((section) => {
@@ -115,6 +123,21 @@ export function Navbar({ scrollProgressRef }: NavbarProps) {
                   </a>
                 );
               })}
+
+              <button
+                type="button"
+                data-testid="command-palette-trigger"
+                onClick={() => {
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('aj-open-command-palette'));
+                  }
+                }}
+                title="Command Palette (Ctrl+K)"
+                className="ml-1 inline-flex min-h-[32px] items-center gap-1 rounded-[var(--radius-nested)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/70 px-2 py-1 font-mono text-[10.5px] text-[var(--text-muted)] hover:border-[var(--border-glass-strong)] hover:text-[var(--text-primary)] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                <span className="sr-only">Open command palette </span>
+                <kbd className="font-sans">Ctrl K</kbd>
+              </button>
             </nav>
 
             <ScrollProgressBar scrollProgressRef={scrollProgressRef} />
