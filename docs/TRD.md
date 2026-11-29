@@ -69,10 +69,10 @@ Portfolio/
 │   │   ├── UniverseFallback.tsx           # Deterministic pitch-black cosmic SVG/CSS orbital fallback
 │   │   └── useQualityTier.ts              # Desktop-high / mobile-conserving / static capability tiering
 │   ├── utils/
-│   │   └── ...                            # dataGuards, gyroParallax, projectFilters, scrollNavigation, skillCrossRef, slugValidation, soundEffects
+│   │   └── ...                            # dataGuards, gyroParallax, prefetchChunks, projectFilters, scrollNavigation, skillCrossRef, slugValidation, soundEffects, viewTransitions
 │   └── components/
 │       ├── layout/                        # CosmicIntroLoader, Navbar, DesktopSectionRail, ScrollProgressBar, SectionShell, SkipLink, Footer
-│       ├── ui/                            # CommandPalette, DeveloperEasterEgg, ProjectCarousel3D, ProjectArchitectureDiagram, ProjectStackChart, SkillsConstellation, InteractiveIdentityEmblem, KineticDecryptedText, FluidRevealCard, MagneticElement, BlurredIconSwap, SolarSystemHud, ScrollToTopButton, HeroPortraitReveal, ProjectDetailModal, GlassCard, Button, TagChip, LiveAnnouncer
+│       ├── ui/                            # BlurPlaceholderImage, SkeletonBox, UndoToastHost, CommandPalette, DeveloperEasterEgg, ProjectCarousel3D, ProjectArchitectureDiagram, ProjectStackChart, SkillsConstellation, InteractiveIdentityEmblem, KineticDecryptedText, FluidRevealCard, MagneticElement, BlurredIconSwap, SolarSystemHud, ScrollToTopButton, HeroPortraitReveal, ProjectDetailModal, GlassCard, Button, TagChip, LiveAnnouncer
 │       └── sections/                      # HeroSection, AboutSection, SkillsSection, ProjectsSection, ExperienceSection, AchievementsSection, ContactSection
 └── tests/
     ├── unit/                              # phase4DataAndUtils, cosmicUniversePhysics, universeConfig, scrollProgress, slugValidation, useWebGLSupport

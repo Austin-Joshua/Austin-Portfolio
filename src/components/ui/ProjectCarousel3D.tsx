@@ -233,7 +233,11 @@ export function ProjectCarousel3D({ items }: ProjectCarousel3DProps) {
             </BlurredIconSwap>
           </button>
 
-          <div className="flex flex-wrap items-center justify-center gap-0.5 max-w-full" role="tablist" aria-label="Select project card">
+          <div
+            className="flex flex-wrap items-center justify-center gap-0.5 max-w-full"
+            role="tablist"
+            aria-label="Select project card"
+          >
             {items.map((item, idx) => {
               const isSelected = idx === resolvedIdx;
               return (
@@ -244,7 +248,16 @@ export function ProjectCarousel3D({ items }: ProjectCarousel3DProps) {
                   aria-selected={isSelected}
                   aria-label={`Focus ${item.title}`}
                   onClick={() => setActiveIdx(idx)}
-                  className="inline-flex min-h-[28px] min-w-[28px] items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowRight') {
+                      event.preventDefault();
+                      stepBy(1);
+                    } else if (event.key === 'ArrowLeft') {
+                      event.preventDefault();
+                      stepBy(-1);
+                    }
+                  }}
+                  className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <span
                     aria-hidden="true"

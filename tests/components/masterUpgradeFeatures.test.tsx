@@ -3,16 +3,21 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { App } from '@/App';
+import { ProjectsSection } from '@/components/sections/ProjectsSection';
 import { BlurredIconSwap } from '@/components/ui/BlurredIconSwap';
+import { BlurPlaceholderImage } from '@/components/ui/BlurPlaceholderImage';
 import { FluidRevealCard } from '@/components/ui/FluidRevealCard';
 import { InteractiveIdentityEmblem } from '@/components/ui/InteractiveIdentityEmblem';
 import { KineticDecryptedText } from '@/components/ui/KineticDecryptedText';
 import { MagneticElement } from '@/components/ui/MagneticElement';
 import { ProjectArchitectureDiagram } from '@/components/ui/ProjectArchitectureDiagram';
 import { ProjectCarousel3D } from '@/components/ui/ProjectCarousel3D';
+import { ProjectDetailModal } from '@/components/ui/ProjectDetailModal';
 import { ProjectStackChart } from '@/components/ui/ProjectStackChart';
+import { SkeletonBox } from '@/components/ui/SkeletonBox';
 import { SkillsConstellation } from '@/components/ui/SkillsConstellation';
 import { MotionPreferenceProvider } from '@/context/MotionPreferenceContext';
+import { UndoToastProvider } from '@/context/UndoToastContext';
 import { projectsData } from '@/data/projects';
 import { skillsData } from '@/data/skills';
 
@@ -156,5 +161,57 @@ describe('Master Upgrade Interactive Features', () => {
     expect(chartWrapper).toHaveTextContent('Layer Telemetry · AgriFlux vs Portfolio');
     expect(screen.getByRole('img', { name: /Bar chart comparing AgriFlux technology layers/i })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('supports Undo toast on filter reset, SkeletonBox/BlurPlaceholderImage, and mobile swipe-to-dismiss sheet', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <MotionPreferenceProvider>
+        <UndoToastProvider>
+          <SkeletonBox className="h-12 w-full" label="Loading preview box" />
+          <BlurPlaceholderImage
+            src="/assets/brand/aj-emblem.png"
+            alt="AJ placeholder preview"
+            width={64}
+            height={64}
+          />
+          <ProjectsSection projects={projectsData} />
+        </UndoToastProvider>
+      </MotionPreferenceProvider>,
+    );
+
+    expect(screen.getByTestId('skeleton-loader')).toBeInTheDocument();
+    expect(screen.getByTestId('blur-placeholder-wrapper')).toHaveAttribute('data-loaded', 'false');
+    expect(await axe(container)).toHaveNoViolations();
+
+    // Filter to AI & ML, then reset to All -> Undo toast appears and restores AI & ML
+    const aiBtn = screen.getByRole('button', { name: 'AI & ML' });
+    await user.click(aiBtn);
+    expect(aiBtn).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'All' }));
+    const undoBtn = await screen.findByTestId('undo-toast-action');
+    await user.click(undoBtn);
+    expect(screen.getByRole('button', { name: 'AI & ML' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('dismisses ProjectDetailModal via downward swipe gesture on mobile bottom-sheet header', () => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 390,
+    });
+    const onClose = vi.fn();
+
+    renderWithProviders(
+      <ProjectDetailModal project={projectsData[0]} onClose={onClose} />,
+    );
+
+    const sheetHeader = screen.getByTestId('project-sheet-header');
+    fireEvent.pointerDown(sheetHeader, { clientY: 120 });
+    fireEvent.pointerMove(sheetHeader, { clientY: 230 });
+    fireEvent.pointerUp(sheetHeader);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

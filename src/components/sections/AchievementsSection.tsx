@@ -81,7 +81,7 @@ export function AchievementsSection({
                   >
                     <div className="space-y-2.5">
                       <span
-                        className="inline-flex items-center gap-1.5 type-meta text-[11px] font-semibold"
+                        className="inline-flex items-center gap-1.5 type-meta text-[11px] font-semibold tabular-nums"
                         style={{ color: starColor }}
                       >
                         <Star className="size-3.5 fill-current" aria-hidden="true" />

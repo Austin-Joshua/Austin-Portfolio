@@ -1,4 +1,4 @@
-import { ArrowUpRight, LayoutGrid, Orbit, X } from 'lucide-react';
+import { ArrowUpRight, LayoutGrid, Orbit, Search, X } from 'lucide-react';
 import { m } from 'motion/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { SectionShell } from '@/components/layout/SectionShell';
@@ -11,12 +11,14 @@ import { ProjectDetailModal } from '@/components/ui/ProjectDetailModal';
 import { SideReveal } from '@/components/ui/SideReveal';
 import { TagChip } from '@/components/ui/TagChip';
 import { useOptionalMotionPreference } from '@/context/MotionPreferenceContext';
+import { useOptionalUndoToast } from '@/context/UndoToastContext';
 import { useOptionalUniverseNavigation } from '@/context/UniverseNavigationContext';
 import { projectsData } from '@/data/projects';
 import { useProjectUrlState } from '@/hooks/useProjectUrlState';
 import { FILTER_LAYOUT_TRANSITION, REDUCED_TRANSITION } from '@/motion/variants';
 import type { ProjectItem } from '@/types/portfolio';
 import { hasNonEmptyText, isValidHttpUrl } from '@/utils/dataGuards';
+import { preloadCommandPaletteChunk, preloadProjectDetailChunks } from '@/utils/prefetchChunks';
 import {
   ALL_PROJECT_CATEGORY,
   extractProjectCategories,
@@ -26,6 +28,7 @@ import {
 } from '@/utils/projectFilters';
 import { scrollToSection } from '@/utils/scrollNavigation';
 import { playClick, playProjectWorldSound } from '@/utils/soundEffects';
+import { runViewTransition } from '@/utils/viewTransitions';
 
 export interface ProjectsSectionProps {
   projects?: readonly ProjectItem[];
@@ -59,6 +62,7 @@ export function ProjectsSection({
   const sectionBodyRef = useRef<HTMLDivElement>(null);
   const { prefersReducedMotion } = useOptionalMotionPreference();
   const universeNav = useOptionalUniverseNavigation();
+  const undoToast = useOptionalUndoToast();
 
   const validProjects = useMemo(
     () =>
@@ -145,8 +149,11 @@ export function ProjectsSection({
   const filteredProjects = filterProjectsByCategory(validProjects, resolvedCategory);
 
   const handleSelectCategory = (option: ProjectCategoryOption) => {
+    const previousCategory = resolvedCategory;
     playClick();
-    setActiveCategory(option.id);
+    runViewTransition(() => {
+      setActiveCategory(option.id);
+    }, prefersReducedMotion);
     universeNav?.pulsePlanet(
       'projects',
       0.8,
@@ -154,13 +161,37 @@ export function ProjectsSection({
     );
     const nextFiltered = filterProjectsByCategory(validProjects, option.id);
     setAnnouncement(formatProjectCountAnnouncement(nextFiltered.length, option.label));
+
+    if (option.id === ALL_PROJECT_CATEGORY && previousCategory !== ALL_PROJECT_CATEGORY) {
+      const prevLabel =
+        filterOptions.find((o) => o.id === previousCategory)?.label ?? previousCategory;
+      undoToast?.showToast({
+        id: 'projects-filter-reset',
+        message: `Cleared "${prevLabel}" project filter`,
+        onUndo: () => {
+          runViewTransition(() => setActiveCategory(previousCategory), prefersReducedMotion);
+        },
+      });
+    }
   };
 
   const handleResetFilters = () => {
+    const previousCategory = resolvedCategory;
     playClick();
-    setActiveCategory(ALL_PROJECT_CATEGORY);
+    runViewTransition(() => {
+      setActiveCategory(ALL_PROJECT_CATEGORY);
+    }, prefersReducedMotion);
     universeNav?.pulsePlanet('projects', 0.65, '');
     setAnnouncement(formatProjectCountAnnouncement(validProjects.length, 'All'));
+    if (previousCategory !== ALL_PROJECT_CATEGORY) {
+      undoToast?.showToast({
+        id: 'projects-filter-reset',
+        message: 'Project filters reset',
+        onUndo: () => {
+          runViewTransition(() => setActiveCategory(previousCategory), prefersReducedMotion);
+        },
+      });
+    }
   };
 
   const layoutTransition = prefersReducedMotion
@@ -214,10 +245,29 @@ export function ProjectsSection({
             <div className="flex items-center gap-3">
               <button
                 type="button"
+                onMouseEnter={preloadCommandPaletteChunk}
+                onFocus={preloadCommandPaletteChunk}
+                onClick={() => {
+                  playClick();
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('aj-open-command-palette'));
+                  }
+                }}
+                aria-label="Search portfolio projects and sections"
+                className="inline-flex md:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-glass)] bg-[var(--surface-elevated)]/85 px-3 py-1 font-sans text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                <Search className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>Search</span>
+              </button>
+
+              <button
+                type="button"
                 data-testid="projects-view-toggle"
                 onClick={() => {
                   playClick();
-                  setViewMode((prev) => (prev === 'orbital' ? 'grid' : 'orbital'));
+                  runViewTransition(() => {
+                    setViewMode((prev) => (prev === 'orbital' ? 'grid' : 'orbital'));
+                  }, prefersReducedMotion);
                 }}
                 aria-label={
                   viewMode === 'orbital'
@@ -268,6 +318,8 @@ export function ProjectsSection({
                   title: project.title,
                   renderCard: (isFocused: boolean) => (
                     <article
+                      onMouseEnter={preloadProjectDetailChunks}
+                      onFocus={preloadProjectDetailChunks}
                       className={[
                         'glass-surface group relative flex w-full flex-col justify-between gap-4 p-5 cursor-pointer transition-[border-color,background-color] duration-150 hover:border-[var(--planet-projects)]/70 hover:bg-[var(--surface-card)]/90',
                         isFocused ? 'border-[var(--planet-projects)]/55 shadow-[var(--shadow-elevated)]' : '',
@@ -372,6 +424,8 @@ export function ProjectsSection({
                   <m.article
                     layout={!prefersReducedMotion}
                     transition={layoutTransition}
+                    onMouseEnter={preloadProjectDetailChunks}
+                    onFocus={preloadProjectDetailChunks}
                     className="glass-surface group relative flex w-full flex-col justify-between gap-4 p-5 cursor-pointer transition-[border-color,background-color] duration-150 hover:border-[var(--planet-projects)]/70 hover:bg-[var(--surface-card)]/90"
                     style={{ borderTop: `2px solid ${accent}` }}
                   >

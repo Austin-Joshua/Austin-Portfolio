@@ -541,7 +541,7 @@ export function SkillsConstellation({
       </div>
 
       {/* Real-data neural network telemetry footer */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 tabular-nums">
         <div className="nested-surface px-3 py-2">
           <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Verified Neurons

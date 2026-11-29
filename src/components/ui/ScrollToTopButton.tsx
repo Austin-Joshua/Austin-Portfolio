@@ -48,7 +48,7 @@ export function ScrollToTopButton() {
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
           transition={{ duration: prefersReducedMotion ? 0.05 : 0.22 }}
-          className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-30 pointer-events-auto"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 md:bottom-6 md:right-6 z-30 pointer-events-auto"
         >
           <button
             type="button"

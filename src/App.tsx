@@ -24,6 +24,7 @@ import {
   UniverseNavigationProvider,
   useUniverseNavigation,
 } from '@/context/UniverseNavigationContext';
+import { UndoToastProvider } from '@/context/UndoToastContext';
 import {
   buildRouteTitle,
   buildSectionUrl,
@@ -215,9 +216,11 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadMotionFeatures} strict>
-        <UniverseNavigationProvider>
-          <CosmicPortfolioShell />
-        </UniverseNavigationProvider>
+        <UndoToastProvider>
+          <UniverseNavigationProvider>
+            <CosmicPortfolioShell />
+          </UniverseNavigationProvider>
+        </UndoToastProvider>
       </LazyMotion>
     </MotionConfig>
   );

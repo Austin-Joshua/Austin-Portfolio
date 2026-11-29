@@ -171,7 +171,7 @@ export function CommandPalette({
             animate="visible"
             exit="exit"
             transition={prefersReducedMotion ? REDUCED_TRANSITION : undefined}
-            className="relative w-full max-w-[580px] overflow-hidden rounded-2xl border border-white/14 bg-[oklch(13%_0.016_258_/_0.92)] shadow-[0_28px_75px_rgba(2,3,7,0.85)] backdrop-blur-2xl"
+            className="relative w-full max-w-[580px] overflow-hidden rounded-[var(--radius-modal)] border border-white/14 bg-[oklch(13%_0.016_258_/_0.92)] shadow-[0_28px_75px_rgba(2,3,7,0.85)] backdrop-blur-2xl"
           >
             {/* Soft organic radial sheen along search header */}
             <div
@@ -287,7 +287,7 @@ export function CommandPalette({
                         item.onExecute();
                       }}
                       className={[
-                        'group flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-all duration-150 cursor-pointer',
+                        'group flex w-full items-center justify-between gap-3 rounded-[var(--radius-modal-inner)] px-3.5 py-2.5 text-left transition-all duration-150 cursor-pointer',
                         isFocused
                           ? 'bg-white/[0.09] text-[var(--text-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                           : 'text-[var(--text-secondary)] hover:bg-white/[0.05]',
@@ -296,7 +296,7 @@ export function CommandPalette({
                       <span className="flex items-center gap-3 min-w-0">
                         <span
                           className={[
-                            'inline-flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors',
+                            'inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-chip)] transition-colors',
                             isFocused
                               ? 'bg-[var(--accent-secondary)]/18 text-[var(--accent-secondary)]'
                               : 'bg-white/[0.04] text-[var(--text-muted)]',

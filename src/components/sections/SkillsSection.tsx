@@ -7,6 +7,7 @@ import { LiveAnnouncer } from '@/components/ui/LiveAnnouncer';
 import { SideReveal } from '@/components/ui/SideReveal';
 import { SkillsConstellation } from '@/components/ui/SkillsConstellation';
 import { useOptionalMotionPreference } from '@/context/MotionPreferenceContext';
+import { useOptionalUndoToast } from '@/context/UndoToastContext';
 import { useOptionalUniverseNavigation } from '@/context/UniverseNavigationContext';
 import { projectsData } from '@/data/projects';
 import { skillsData } from '@/data/skills';
@@ -14,6 +15,7 @@ import { FILTER_LAYOUT_TRANSITION, REDUCED_TRANSITION } from '@/motion/variants'
 import { buildProjectUrl, getSectionRoute } from '@/routes/routes';
 import type { ProjectItem, SkillCategory, SkillItem } from '@/types/portfolio';
 import { hasNonEmptyText } from '@/utils/dataGuards';
+import { preloadProjectDetailChunks } from '@/utils/prefetchChunks';
 import { navigateToSection } from '@/utils/scrollNavigation';
 import { getProjectsForSkill } from '@/utils/skillCrossRef';
 import { playClick } from '@/utils/soundEffects';
@@ -44,6 +46,7 @@ export function SkillsSection({
   const baseId = useId();
   const { prefersReducedMotion } = useOptionalMotionPreference();
   const universeNav = useOptionalUniverseNavigation();
+  const undoToast = useOptionalUndoToast();
 
   const validCategories = categories.filter(
     (category) => hasNonEmptyText(category.id) && hasNonEmptyText(category.label),
@@ -128,9 +131,18 @@ export function SkillsSection({
 
     if (!nextId) {
       setAnnouncement(`Cleared ${skill.name} project filter.`);
+      undoToast?.showToast({
+        id: 'skills-filter-cleared',
+        message: `Cleared ${skill.name} filter`,
+        onUndo: () => {
+          setSelectedSkillId(skill.id);
+          universeNav?.pulsePlanet('skills', 0.9, skill.name);
+        },
+      });
       return;
     }
 
+    preloadProjectDetailChunks();
     const matches = getProjectsForSkill(skill, projects);
     setAnnouncement(
       matches.length > 0

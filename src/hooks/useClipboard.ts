@@ -58,10 +58,11 @@ export function useClipboard(
         navigator.clipboard &&
         typeof navigator.clipboard.writeText === 'function'
       ) {
+        // Optimistic immediate UI confirmation with safe asynchronous rollback on failure
+        setStatus('copied');
+        setAnnouncement('Email address copied to clipboard.');
         try {
           await navigator.clipboard.writeText(trimmed);
-          setStatus('copied');
-          setAnnouncement('Email address copied to clipboard.');
           scheduleReset();
           return true;
         } catch {

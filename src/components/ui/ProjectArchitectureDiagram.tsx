@@ -67,7 +67,7 @@ export function ProjectArchitectureDiagram({
             Interactive request-to-persistence pipeline across {project.stack.length} verified stack components
           </p>
         </div>
-        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+        <span className="tabular-nums rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
           {project.stack.length} components
         </span>
       </div>

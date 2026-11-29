@@ -1,14 +1,16 @@
 import { ArrowUpRight, Award, Cpu, Layers, Target, X } from 'lucide-react';
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
-import { Suspense, lazy, useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { Suspense, lazy, useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { BlurPlaceholderImage } from '@/components/ui/BlurPlaceholderImage';
 import { ProjectArchitectureDiagram } from '@/components/ui/ProjectArchitectureDiagram';
+import { SkeletonBox } from '@/components/ui/SkeletonBox';
 import { TagChip } from '@/components/ui/TagChip';
 
 const LazyProjectStackChart = lazy(() => import('@/components/ui/ProjectStackChart'));
 import { useOptionalMotionPreference } from '@/context/MotionPreferenceContext';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
-import { backdropVariants, createModalDialogVariants } from '@/motion/variants';
+import { backdropVariants, createModalDialogVariants, REDUCED_TRANSITION } from '@/motion/variants';
 import type { ProjectItem, ProjectMediaItem } from '@/types/portfolio';
 import {
   hasNonEmptyText,
@@ -33,7 +35,7 @@ function ProjectMediaFigure({ media }: { media: ProjectMediaItem }) {
   return (
     <figure className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-card)]">
       {canRenderImage ? (
-        <img
+        <BlurPlaceholderImage
           src={media.src}
           alt={media.alt}
           width={media.width}
@@ -90,9 +92,40 @@ function ProjectDetailDialogInner({
     prefersReducedMotion,
   );
 
+  const [sheetDragY, setSheetDragY] = useState(0);
+  const sheetDragRef = useRef<{ active: boolean; startY: number }>({
+    active: false,
+    startY: 0,
+  });
+
   const handleCloseWithSound = () => {
     playCloseModal();
     onClose();
+  };
+
+  const handleSheetPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || typeof window === 'undefined' || window.innerWidth >= 768) {
+      return;
+    }
+    if ((event.target as HTMLElement).closest('a, button')) return;
+    sheetDragRef.current = { active: true, startY: event.clientY };
+  };
+
+  const handleSheetPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!sheetDragRef.current.active) return;
+    const dy = Math.max(0, event.clientY - sheetDragRef.current.startY);
+    setSheetDragY(dy);
+  };
+
+  const handleSheetPointerEnd = () => {
+    if (!sheetDragRef.current.active) return;
+    sheetDragRef.current.active = false;
+    if (sheetDragY > 84) {
+      setSheetDragY(0);
+      handleCloseWithSound();
+      return;
+    }
+    setSheetDragY(0);
   };
 
   useEffect(() => {
@@ -225,6 +258,12 @@ function ProjectDetailDialogInner({
         initial={prefersReducedMotion ? false : 'hidden'}
         animate="visible"
         exit="exit"
+        transition={prefersReducedMotion ? REDUCED_TRANSITION : undefined}
+        style={
+          !prefersReducedMotion && sheetDragY > 0
+            ? { transform: `translateY(${sheetDragY}px)` }
+            : undefined
+        }
         className={[
           'glass-surface-strong relative flex w-full flex-col',
           'max-h-[90dvh] md:max-h-[85vh] md:max-w-[880px]',
@@ -232,64 +271,81 @@ function ProjectDetailDialogInner({
           'overflow-hidden text-[var(--text-primary)] shadow-[var(--shadow-elevated)]',
         ].join(' ')}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-5 py-4 md:px-7 md:py-5 backdrop-blur-md">
-          <div className="space-y-2 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-card)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
-                {project.indexCode}
-              </span>
-              {hasNonEmptyText(project.categoryLabel) && (
-                <TagChip variant="accent">{project.categoryLabel}</TagChip>
-              )}
-              {hasLive && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 px-2.5 py-0.5 text-[10.5px] font-medium text-[#2DD4BF]">
-                  <span className="size-1.5 rounded-full bg-[#2DD4BF]" aria-hidden="true" />
-                  Live Deployed
+        <div
+          onPointerDown={handleSheetPointerDown}
+          onPointerMove={handleSheetPointerMove}
+          onPointerUp={handleSheetPointerEnd}
+          onPointerCancel={handleSheetPointerEnd}
+          data-testid="project-sheet-header"
+          className="sticky top-0 z-10 flex flex-col border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 backdrop-blur-md touch-none md:touch-auto"
+        >
+          {/* Mobile bottom-sheet swipe grab indicator */}
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/25 md:hidden"
+          />
+          <div className="flex items-start justify-between gap-4 px-5 py-4 md:px-7 md:py-5">
+            <div className="space-y-2 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="tabular-nums inline-flex items-center rounded-full border border-[var(--border-glass)] bg-[var(--surface-card)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                  {project.indexCode}
                 </span>
-              )}
+                {hasNonEmptyText(project.categoryLabel) && (
+                  <TagChip variant="accent">{project.categoryLabel}</TagChip>
+                )}
+                {hasLive && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 px-2.5 py-0.5 text-[10.5px] font-medium text-[#2DD4BF]">
+                    <span className="size-1.5 rounded-full bg-[#2DD4BF]" aria-hidden="true" />
+                    Live Deployed
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2
+                  id={titleId}
+                  className="type-h3 text-lg sm:text-xl text-[var(--text-primary)] break-words"
+                >
+                  {project.title}
+                </h2>
+                {hasNonEmptyText(project.role) && project.role && (
+                  <span className="text-xs text-[var(--text-muted)]">
+                    · {project.role}
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2
-                id={titleId}
-                className="type-h3 text-lg sm:text-xl text-[var(--text-primary)] break-words"
-              >
-                {project.title}
-              </h2>
-              {hasNonEmptyText(project.role) && project.role && (
-                <span className="text-xs text-[var(--text-muted)]">
-                  · {project.role}
-                </span>
-              )}
-            </div>
-          </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {hasLive && project.links.live && (
-              <a
-                href={project.links.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => playClick()}
-                className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--text-on-accent)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+            <div className="flex items-center gap-2 shrink-0">
+              {hasLive && project.links.live && (
+                <a
+                  href={project.links.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => playClick()}
+                  className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--text-on-accent)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]"
+                >
+                  <span>Open App</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+              )}
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={handleCloseWithSound}
+                aria-label="Close project details"
+                className={[
+                  'glass-surface inline-flex min-h-[42px] min-w-[42px] sm:px-2.5 shrink-0 items-center justify-center gap-1.5',
+                  'rounded-[var(--radius-control)] text-[var(--text-primary)] cursor-pointer',
+                  'hover:border-[var(--accent-primary)] hover:bg-[var(--surface-card)]',
+                  'focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]',
+                ].join(' ')}
               >
-                <span>Open App</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
-            )}
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={handleCloseWithSound}
-              aria-label="Close project details"
-              className={[
-                'glass-surface inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center',
-                'rounded-[var(--radius-control)] text-[var(--text-primary)] cursor-pointer',
-                'hover:border-[var(--accent-primary)] hover:bg-[var(--surface-card)]',
-                'focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px]',
-              ].join(' ')}
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
+                <span className="hidden sm:inline font-mono text-[10px] text-[var(--text-muted)]" aria-hidden="true">
+                  Esc
+                </span>
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -365,9 +421,9 @@ function ProjectDetailDialogInner({
               <ProjectArchitectureDiagram project={project} />
               <Suspense
                 fallback={
-                  <div
-                    className="nested-surface h-[204px] border border-[var(--border-subtle)] bg-[var(--surface-glass-strong)]/40"
-                    aria-hidden="true"
+                  <SkeletonBox
+                    className="h-[204px] w-full"
+                    label="Loading project technology telemetry"
                   />
                 }
               >
